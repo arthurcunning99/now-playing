@@ -1,0 +1,379 @@
+diff -ruN a/NowPlaying/NowPlaying.ino b/NowPlaying/NowPlaying.ino
+--- a/NowPlaying/NowPlaying.ino	2026-12-06 10:12:43.401921726 +0000
++++ b/NowPlaying/NowPlaying.ino	2026-12-06 10:12:46.051010744 +0000
+@@ -125,6 +125,7 @@
+   RenderOptions opt;
+   opt.showText = S.showText;
+   opt.themeOverride = S.themeOverride;
++  opt.blend = S.blend;
+   uint32_t t0 = millis();
+   renderNowPlaying(canvas, rgb, w, h, ps.info, opt);
+   free(rgb);
+diff -ruN a/NowPlaying/portal.cpp b/NowPlaying/portal.cpp
+--- a/NowPlaying/portal.cpp	2026-12-06 10:12:45.077921786 +0000
++++ b/NowPlaying/portal.cpp	2026-12-06 10:12:46.052697467 +0000
+@@ -120,6 +120,9 @@
+   for (int i = -1; i < THEME_COUNT; i++) {
+     b += "<option value=" + String(i) + (S->themeOverride == i ? " selected>" : ">") + names[i + 1] + "</option>";
+   }
++  b += "</select><label>Colour</label><select name=blend>";
++  b += String("<option value=0") + (S->blend ? ">" : " selected>") + "Classic: bars in the cover's main ink</option>";
++  b += String("<option value=1") + (S->blend ? " selected>" : ">") + "Colour blend: decade motifs in the cover's inks</option>";
+   b += "</select>";
+   b += "<h2>Timing</h2><label>While music plays, check at least every (seconds)</label><input name=cap type=number min=5 max=60 value=" + String(S->sched.playingCapS) + ">";
+   b += "<label>When paused, check every (seconds)</label><input name=paused type=number min=30 max=1800 value=" + String(S->sched.pausedS) + ">";
+@@ -153,6 +156,7 @@
+   }
+   S->showText = server.hasArg("text");
+   S->themeOverride = constrain(server.arg("theme").toInt(), -1, THEME_COUNT - 1);
++  S->blend = server.arg("blend").toInt() == 1;
+   S->sched.playingCapS = constrain(server.arg("cap").toInt(), 5, 60);
+   S->sched.pausedS = constrain(server.arg("paused").toInt(), 30, 1800);
+   S->sched.nightS = constrain(server.arg("night").toInt(), 60, 3600);
+diff -ruN a/NowPlaying/render.cpp b/NowPlaying/render.cpp
+--- a/NowPlaying/render.cpp	2026-12-06 10:12:45.229921791 +0000
++++ b/NowPlaying/render.cpp	2026-12-06 10:12:46.053061683 +0000
+@@ -54,6 +54,17 @@
+   return best;
+ }
+ 
++static uint8_t hueInk(int r, int g, int b, int mx, int d) {
++  int hue;  // 0-359
++  if (mx == r) hue = (60 * (g - b) / d + 360) % 360;
++  else if (mx == g) hue = 60 * (b - r) / d + 120;
++  else hue = 60 * (r - g) / d + 240;
++  if (hue < 40 || hue >= 300) return INK_RED;   // reds, oranges, magentas
++  if (hue < 70) return INK_YELLOW;
++  if (hue < 165) return INK_GREEN;
++  return INK_BLUE;                              // cyans, blues, purples
++}
++
+ static uint8_t voteInk(int r, int g, int b) {
+   int mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+   int mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+@@ -72,8 +83,9 @@
+ }
+ 
+ uint8_t ditherCover(Canvas& c, const uint16_t* src, int sw, int sh, int x0, int y0, int size,
+-                    uint32_t hist[INK_COUNT]) {
++                    uint32_t hist[INK_COUNT], CoverStats* stats) {
+   uint32_t h[INK_COUNT] = {0};
++  uint32_t viv[INK_COUNT] = {0}, samples = 0;
+   // error rows: [current/next][x][rgb], with one pixel of padding each side
+   int16_t* err = (int16_t*)calloc((size_t)2 * (size + 2) * 3, sizeof(int16_t));
+   int* sxIdx = (int*)malloc(sizeof(int) * size);
+@@ -119,7 +131,18 @@
+       for (int k = 0; k < 3; k++) ch[k] = clampi(lum + (((ch[k] - lum) * kSaturation) >> 8), 0, 255);
+       // the bar colour votes on a posterised view of the cover: near-neutral
+       // pixels count as black or white, the rest as their nearest coloured ink
+-      if (((x | y) & 3) == 0) h[voteInk(ch[0], ch[1], ch[2])]++;
++      if (((x | y) & 3) == 0) {
++        h[voteInk(ch[0], ch[1], ch[2])]++;
++        samples++;
++        // blend accent: every pixel counts once. Any real tint (even washed-out)
++        // goes to its nearest coloured ink; the rest is black or white by
++        // brightness (greys split at mid-tone)
++        int mx = ch[0] > ch[1] ? (ch[0] > ch[2] ? ch[0] : ch[2]) : (ch[1] > ch[2] ? ch[1] : ch[2]);
++        int mn = ch[0] < ch[1] ? (ch[0] < ch[2] ? ch[0] : ch[2]) : (ch[1] < ch[2] ? ch[1] : ch[2]);
++        int d = mx - mn;
++        if (mx >= 45 && d >= 14) viv[hueInk(ch[0], ch[1], ch[2], mx, d)]++;
++        else viv[((ch[0] * 77 + ch[1] * 150 + ch[2] * 29) >> 8) < 120 ? INK_BLACK : INK_WHITE]++;
++      }
+       // compress into the panel's black..white range
+       ch[0] = K.r + ch[0] * (Wt.r - K.r) / 255;
+       ch[1] = K.g + ch[1] * (Wt.g - K.g) / 255;
+@@ -155,9 +178,53 @@
+   uint8_t dom = h[INK_BLACK] > h[INK_WHITE] ? INK_BLACK : INK_WHITE;
+   if (total && h[col] * 100 >= total * kColourShare) dom = col;
+   if (hist) memcpy(hist, h, sizeof(h));
++  if (stats) {
++    memcpy(stats->votes, h, sizeof(h));
++    memcpy(stats->tinted, viv, sizeof(viv));
++    stats->samples = samples;
++  }
+   return dom;
+ }
+ 
++// ---------------------------------------------------------------- blend palette
++// Accent = the ink covering the most of the cover, black, white (grey) and the
++// four colours all counted alike. A mostly black cover gets a black accent and
++// white bars; a mostly colour cover gets that colour on its main neutral.
++// Thresholds are in ten-thousandths of the cover.
++static const uint32_t kStripeMin = 40;   // a colour joins the 70s stripe above 0.4%...
++static const uint32_t kStripeRatio = 20; // ...and above 1/20 of the largest colour
++static const uint32_t kSecondMin = 200;  // runner-up colour used for type above 2%
++
++static inline bool isNeutral(uint8_t ink) { return ink == INK_BLACK || ink == INK_WHITE; }
++
++CoverPalette paletteFromStats(const CoverStats& s) {
++  CoverPalette p;
++  uint32_t score[INK_COUNT] = {0};
++  uint64_t full = s.samples ? s.samples : 1;
++  for (uint8_t i = 0; i < INK_COUNT; i++) score[i] = (uint32_t)((uint64_t)s.tinted[i] * 10000 / full);
++  uint8_t a = 0;
++  for (uint8_t i = 1; i < INK_COUNT; i++) if (score[i] > score[a]) a = i;
++  uint8_t topCol = INK_YELLOW, b = 0;  // largest and runner-up colour
++  for (uint8_t i = INK_YELLOW; i < INK_COUNT; i++) if (score[i] > score[topCol]) topCol = i;
++  for (uint8_t i = INK_YELLOW; i < INK_COUNT; i++) if (i != a && (!b || score[i] > score[b])) b = i;
++  p.accent = a;
++  p.mono = isNeutral(a);
++  if (p.mono) p.ground = contrastInk(a);   // black accent -> white bars, and vice versa
++  else p.ground = score[INK_BLACK] >= score[INK_WHITE] ? INK_BLACK : INK_WHITE;
++  // yellow is too close to the panel's white to read as a block on it
++  if (a == INK_YELLOW && p.ground == INK_WHITE) p.ground = INK_BLACK;
++  p.fg = contrastInk(p.ground);
++  p.onAccent = contrastInk(p.accent);
++  p.second = (b && score[b] >= kSecondMin) ? b : p.onAccent;
++  static const uint8_t order[4] = {INK_RED, INK_YELLOW, INK_GREEN, INK_BLUE};
++  p.nStripe = 0;
++  for (int i = 0; i < 4; i++) {  // small colour still feeds the stripe (Dark Side's prism)
++    uint32_t sc = score[order[i]];
++    if (sc >= kStripeMin && sc * kStripeRatio >= score[topCol]) p.stripe[p.nStripe++] = order[i];
++  }
++  return p;
++}
++
+ // ---------------------------------------------------------------- layout
+ static const int M = 64;                 // side margin
+ static const int TW = Canvas::W - 2 * M;  // text width
+@@ -223,14 +290,108 @@
+   }
+ }
+ 
++// Colour-blend look: each decade keeps its type, layout and motifs, but the
++// motifs (blocks, rules, stripes, tabs) are cut from the cover's own inks.
++// The cover itself is already drawn; this paints both bars and the text.
++static void drawBlend(Canvas& c, Theme t, const CoverPalette& p, const char* artistL1, const char* albumL1,
++                      int year, bool showText) {
++  const int W = Canvas::W, BH = Canvas::H - BOT;
++  char artistCaps[200], albumCaps[220], yearStr[12] = "", yr2[8] = "", albumYear[240];
++  strncpy(artistCaps, artistL1, sizeof(artistCaps) - 1); artistCaps[sizeof(artistCaps) - 1] = 0;
++  upperLatin1(artistCaps);
++  strncpy(albumCaps, albumL1, sizeof(albumCaps) - 1); albumCaps[sizeof(albumCaps) - 1] = 0;
++  upperLatin1(albumCaps);
++  if (year > 0) { snprintf(yearStr, sizeof(yearStr), "%d", year); snprintf(yr2, sizeof(yr2), "'%02d", year % 100); }
++  if (year > 0) snprintf(albumYear, sizeof(albumYear), "%s  \xB7  %d", albumL1, year);
++  else snprintf(albumYear, sizeof(albumYear), "%s", albumL1);
++  const uint8_t G = p.ground, F = p.fg, A = p.accent, OA = p.onAccent;
++
++  switch (t) {
++    case THEME_5060: {  // Blue Note: solid colour field up top, black caps, heavy rules
++      c.fillRect(0, 0, W, kBarH, A);
++      c.fillRect(0, BOT, W, BH, G);
++      c.fillRect(0, BOT, W, 14, A);                     // heavy rule where cover meets bar
++      if (!showText) break;
++      c.drawFitted(np_interdisp_black_72, artistCaps, M, 132, OA, TW, Canvas::LEFT, 2);
++      c.fillRect(M, 166, TW, 8, OA);
++      int boxW = 0;
++      if (year > 0) {                                   // year reversed out of a colour box
++        boxW = c.textWidth(np_inter_bold_34, yearStr, 4) + 40;
++        c.fillRect(W - M - boxW, BOT + 62, boxW, 66, A);
++        c.drawText(np_inter_bold_34, yearStr, W - M - boxW + 20, BOT + 110, OA, 4);
++      }
++      c.drawFitted(np_inter_bold_34, albumCaps, M, BOT + 110, F, TW - boxW - 40, Canvas::LEFT, 4);
++      break;
++    }
++    case THEME_7080: {  // gatefold: colour band, italic serif, stripe in the cover's own inks
++      c.fillRect(0, 0, W, kBarH, A);
++      c.fillRect(0, BOT, W, BH, G);
++      uint8_t st[4]; int n = p.nStripe;
++      for (int i = 0; i < n; i++) st[i] = p.stripe[i];
++      if (n < 2) { st[0] = n ? st[0] : A; st[1] = F; n = 2; }  // little or no colour: two-tone stripe
++      int band = 28 / n > 7 ? 28 / n : 7;
++      for (int i = 0; i < n; i++) c.fillRect(0, BOT + 22 + i * band, W, band, st[i] == G ? F : st[i]);
++      if (!showText) break;
++      // a second cover ink for the name only where it reads: yellow on red, blue or green
++      uint8_t artistInk = (p.second == INK_YELLOW && A != INK_YELLOW) ? INK_YELLOW : OA;
++      c.drawFitted(np_caladea_bolditalic_68, artistL1, W / 2, 128, artistInk, TW, Canvas::CENTER);
++      c.drawFitted(np_caladea_italic_40, albumYear, W / 2, BOT + 22 + n * band + 88, F, TW, Canvas::CENTER);
++      break;
++    }
++    case THEME_9000: {  // fanzine: pasted-on colour tape, offset shadow, reversed year block
++      c.fillRect(0, 0, W, kBarH, G);
++      c.fillRect(0, BOT, W, BH, G);
++      if (!showText) { c.fillRect(M, 70, 360, 76, A); break; }
++      int tw = c.textWidth(np_jbmono_xbold_52, artistCaps, 6);
++      if (tw > TW - 40) tw = TW - 40;
++      c.fillRect(M + 12, 68 + 12, tw + 40, 80, F);      // shadow
++      c.fillRect(M, 68, tw + 40, 80, A);                // tape
++      c.drawFitted(np_jbmono_xbold_52, artistCaps, M + 20, 126, OA, TW - 40, Canvas::LEFT, 6);
++      int blockW = 0;
++      if (year > 0) {
++        blockW = c.textWidth(np_jbmono_xbold_52, yearStr, 4) + 36;
++        c.fillRect(W - M - blockW, BOT + 58, blockW, 76, A);
++        c.drawText(np_jbmono_xbold_52, yearStr, W - M - blockW + 18, BOT + 116, OA, 4);
++      }
++      c.drawFitted(np_jbmono_regular_32, albumL1, M, BOT + 110, F, TW - blockW - 40, Canvas::LEFT, 2);
++      break;
++    }
++    case THEME_1020: {  // quiet type, bold colour-blocking: plain top, solid accent bottom
++      c.fillRect(0, 0, W, kBarH, G);
++      c.fillRect(0, kBarH - 6, W, 6, A);                 // keyline above the cover
++      c.fillRect(0, BOT, W, BH, A);
++      c.fillRect(M, BOT + BH - 40, 24, 24, G);          // small ground-coloured square, bottom left
++      if (!showText) break;
++      c.drawFitted(np_inter_semibold_40, artistCaps, W / 2, 114, F, TW, Canvas::CENTER, 14);
++      c.drawFitted(np_inter_regular_30, albumCaps, W / 2, BOT + 84, OA, TW, Canvas::CENTER, 8);
++      c.fillRect(W / 2 - 60, BOT + 106, 120, 2, OA);
++      if (year > 0) c.drawText(np_inter_regular_30, yearStr,
++                               W / 2 - c.textWidth(np_inter_regular_30, yearStr, 8) / 2, BOT + 152, OA, 8);
++      break;
++    }
++    default: {  // standard with an accent keyline
++      c.fillRect(0, 0, W, kBarH, G);
++      c.fillRect(0, BOT, W, BH, G);
++      c.fillRect(M, 185, TW, 4, A);
++      if (!showText) break;
++      c.drawFitted(np_inter_semibold_40, artistCaps, W / 2, 118, F, TW, Canvas::CENTER, 10);
++      c.drawFitted(np_caladea_italic_40, albumYear, W / 2, BOT + 112, F, TW, Canvas::CENTER);
++      break;
++    }
++  }
++}
++
+ void renderNowPlaying(Canvas& c, const uint16_t* src, int sw, int sh, const TrackInfo& info,
+                       const RenderOptions& opt) {
+   char artist[160], album[200];
+   toLatin1(info.artist, artist, sizeof(artist));
+   toLatin1(info.album, album, sizeof(album));
+   uint8_t bar;
++  CoverStats stats = {};
++  bool haveStats = false;
+   if (src && sw >= 2 && sh >= 2) {
+-    bar = ditherCover(c, src, sw, sh, 0, kCoverTop, kCoverSize, nullptr);
++    bar = ditherCover(c, src, sw, sh, 0, kCoverTop, kCoverSize, nullptr, &stats);
++    haveStats = true;
+   } else {
+     // no artwork: a typographic sleeve
+     bar = INK_BLACK;
+@@ -238,12 +399,19 @@
+     c.drawFitted(np_caladea_bolditalic_68, album[0] ? album : "Now playing", Canvas::W / 2,
+                  kCoverTop + kCoverSize / 2, INK_BLACK, TW, Canvas::CENTER);
+   }
+-  c.fillRect(0, 0, Canvas::W, kBarH, bar);
+-  c.fillRect(0, BOT, Canvas::W, Canvas::H - BOT, bar);
+-  if (!opt.showText) return;
+   Theme t = opt.themeOverride >= 0 && opt.themeOverride < THEME_COUNT
+                 ? (Theme)opt.themeOverride
+                 : (info.isEpisode ? THEME_STANDARD : themeForYear(info.year));
++  if (opt.blend) {
++    CoverPalette p;
++    if (haveStats) p = paletteFromStats(stats);
++    else { p = {}; p.ground = INK_BLACK; p.fg = p.accent = INK_WHITE; p.onAccent = p.second = INK_BLACK; p.mono = true; }
++    drawBlend(c, t, p, artist, album, info.isEpisode ? 0 : info.year, opt.showText);
++    return;
++  }
++  c.fillRect(0, 0, Canvas::W, kBarH, bar);
++  c.fillRect(0, BOT, Canvas::W, Canvas::H - BOT, bar);
++  if (!opt.showText) return;
+   drawThemedText(c, t, bar, artist, album, info.isEpisode ? 0 : info.year);
+ }
+ 
+diff -ruN a/NowPlaying/render.h b/NowPlaying/render.h
+--- a/NowPlaying/render.h	2026-12-06 10:12:45.309921794 +0000
++++ b/NowPlaying/render.h	2026-12-06 10:12:46.053089576 +0000
+@@ -25,15 +25,36 @@
+ struct RenderOptions {
+   bool showText = true;  // false = colour bars only, no words
+   int themeOverride = -1;  // -1 = follow the release year
++  bool blend = false;    // true = "colour-blend" look: decade type and motifs built from the cover's inks
+ };
+ 
++// Inks picked from a cover for the colour-blend look.
++struct CoverPalette {
++  uint8_t ground;     // the bars: the cover's main neutral, or the opposite of a neutral accent
++  uint8_t fg;         // text on the ground
++  uint8_t accent;     // the ink covering most of the cover (black, white or a colour)
++  uint8_t onAccent;   // text on an accent block
++  uint8_t second;     // runner-up coloured ink, or onAccent
++  uint8_t stripe[4];  // coloured inks present, in spectrum order (red, yellow, green, blue)
++  uint8_t nStripe;
++  bool mono;          // accent is black or white
++};
++
++// Per-cover statistics gathered while dithering.
++struct CoverStats {
++  uint32_t votes[INK_COUNT];  // posterised share (drives the classic bar colour)
++  uint32_t tinted[INK_COUNT];  // samples per ink, neutrals included (drives the blend accent)
++  uint32_t samples;
++};
++CoverPalette paletteFromStats(const CoverStats& s);
++
+ // Layout constants (portrait panel, pixels)
+ static const int kCoverTop = 200, kCoverSize = 1200, kBarH = 200;
+ 
+ // Floyd-Steinberg dithers an RGB565 image (any size) scaled to size x size at
+ // (x0, y0). Writes a vote count per ink (posterised cover) into hist if given. Returns the dominant ink.
+ uint8_t ditherCover(Canvas& c, const uint16_t* src, int sw, int sh, int x0, int y0, int size,
+-                    uint32_t hist[INK_COUNT]);
++                    uint32_t hist[INK_COUNT], CoverStats* stats = nullptr);
+ 
+ // Full frame: cover centred, bars above and below in the cover's main ink,
+ // artist / album / year in the decade theme. src may be null (no artwork):
+diff -ruN a/NowPlaying/settings.cpp b/NowPlaying/settings.cpp
+--- a/NowPlaying/settings.cpp	2026-12-06 10:12:45.525921802 +0000
++++ b/NowPlaying/settings.cpp	2026-12-06 10:12:46.052836569 +0000
+@@ -15,6 +15,7 @@
+   s.adminPass = p.getString("admin", "");
+   s.showText = p.getBool("text", true);
+   s.themeOverride = p.getChar("theme", -1);
++  s.blend = p.getBool("blend", false);
+   s.sched.playingCapS = p.getUShort("cap", DEFAULT_PLAYING_CAP_S);
+   s.sched.pausedS = p.getUShort("paused", DEFAULT_PAUSED_S);
+   s.sched.nightS = p.getUShort("night", DEFAULT_NIGHT_S);
+@@ -34,6 +35,7 @@
+   p.putString("admin", s.adminPass);
+   p.putBool("text", s.showText);
+   p.putChar("theme", s.themeOverride);
++  p.putBool("blend", s.blend);
+   p.putUShort("cap", s.sched.playingCapS);
+   p.putUShort("paused", s.sched.pausedS);
+   p.putUShort("night", s.sched.nightS);
+diff -ruN a/NowPlaying/settings.h b/NowPlaying/settings.h
+--- a/NowPlaying/settings.h	2026-12-06 10:12:45.589921804 +0000
++++ b/NowPlaying/settings.h	2026-12-06 10:12:46.052904512 +0000
+@@ -13,6 +13,7 @@
+   String adminPass;       // optional password for the local web pages and OTA
+   bool showText = true;
+   int8_t themeOverride = -1;
++  bool blend = false;     // colour-blend look (decade motifs in the cover's inks)
+   ScheduleSettings sched;
+   String lastAlbum;       // what's on the screen now
+ };
+diff -ruN a/test/host_test.cpp b/test/host_test.cpp
+--- a/test/host_test.cpp	2026-12-06 10:12:45.869921814 +0000
++++ b/test/host_test.cpp	2026-12-06 10:12:46.059350819 +0000
+@@ -77,12 +77,14 @@
+     FILE* f = fopen(argv[a], "rb");
+     int w = atoi(argv[a + 1]), h = atoi(argv[a + 2]);
+     uint16_t* src = (uint16_t*)malloc(w * h * 2);
+-    fread(src, 2, w * h, f); fclose(f);
++    if (fread(src, 2, w * h, f)) {} fclose(f);
+     TrackInfo t = {};
+     strcpy(t.albumKey, argv[a + 4]);
+     t.year = atoi(argv[a + 5]);
+     strcpy(t.artist, argv[a + 6]); strcpy(t.album, argv[a + 7]);
+     RenderOptions o;
++    o.blend = getenv("NP_BLEND") != nullptr;
++    if (getenv("NP_THEME")) o.themeOverride = atoi(getenv("NP_THEME"));
+     renderNowPlaying(c, src, w, h, t, o);
+     writePPM(c, argv[a + 3]);
+     free(src);
+diff -ruN a/test/runb.sh b/test/runb.sh
+--- a/test/runb.sh	1970-01-01 00:00:00.000000000 +0000
++++ b/test/runb.sh	2026-12-06 10:12:46.059444903 +0000
+@@ -0,0 +1,14 @@
++#!/bin/bash
++C=$1; OUT=$2; mkdir -p $OUT; args=()
++add(){ local s; s=$(python3 -I prep.py "$C/$1.jpg" "$1.raw"); args+=("$1.raw" ${s% *} ${s#* } "$OUT/$1.ppm" k "$2" "$3" "$4"); }
++add kind-of-blue 1959 "Miles Davis" "Kind of Blue"
++add revolver 1966 "The Beatles" "Revolver"
++add dark-side 1973 "Pink Floyd" "The Dark Side of the Moon"
++add thriller 1982 "Michael Jackson" "Thriller"
++add stone-roses 1989 "The Stone Roses" "The Stone Roses"
++add nevermind 1991 "Nirvana" "Nevermind (Remastered)"
++add in-rainbows 2007 "Radiohead" "In Rainbows"
++add currents 2015 "Tame Impala" "Currents"
++add happier 2024 "Billie Eilish" "HIT ME HARD AND SOFT"
++add rumours 1977 "Fleetwood Mac" "Rumours"
++./host_test "${args[@]}"

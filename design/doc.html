@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Now Playing — kitchen album-art display — design file</title>
+<style>
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{font-family:"Liberation Sans","DejaVu Sans",sans-serif;color:#1d1b18;font-size:9.6pt;line-height:1.42}
+.page{width:297mm;height:210mm;padding:13mm 15mm 12mm;position:relative;overflow:hidden;page-break-after:always;background:#faf8f4}
+.page:last-child{page-break-after:auto}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:0.6pt solid #1d1b18;padding-bottom:2.2mm;margin-bottom:6mm}
+.hdr .sec{font-size:8pt;letter-spacing:.22em;text-transform:uppercase;color:#6b645a}
+.hdr .pg{font-size:8pt;color:#6b645a;letter-spacing:.1em}
+h1{font-size:34pt;line-height:1.02;margin:0 0 4mm;font-weight:700;letter-spacing:-.01em}
+h2{font-size:19pt;margin:0 0 4mm;font-weight:700;letter-spacing:-.005em}
+h3{font-size:10.5pt;margin:4mm 0 1.6mm;font-weight:700}
+.serif{font-family:"Liberation Serif","DejaVu Serif",serif;font-style:italic}
+.muted{color:#6b645a}
+.small{font-size:8pt}
+.cap{font-size:7.8pt;color:#6b645a;margin-top:1.5mm}
+img{display:block}
+.foot{position:absolute;left:15mm;right:15mm;bottom:6mm;font-size:7pt;color:#9a9286;display:flex;justify-content:space-between}
+table{border-collapse:collapse;width:100%}
+th{font-size:7.6pt;letter-spacing:.12em;text-transform:uppercase;text-align:left;color:#6b645a;font-weight:700;border-bottom:0.8pt solid #1d1b18;padding:1.4mm 2mm 1.4mm 0}
+td{vertical-align:top;border-bottom:0.4pt solid #d8d1c5;padding:1.1mm 2.5mm 1.1mm 0;font-size:8.3pt;line-height:1.32}
+td.n{white-space:nowrap}
+.tag{display:inline-block;font-size:6.8pt;letter-spacing:.08em;text-transform:uppercase;padding:.3mm 1.4mm;border-radius:1mm;background:#e9e2d6;color:#5b5348}
+.tag.r{background:#f3d9d4;color:#8a2c1f}
+.tag.g{background:#dbe7dc;color:#2f5a37}
+.cols{display:flex;gap:9mm}
+ul{margin:0;padding-left:4.5mm} li{margin:0 0 1.1mm}
+.kv{display:grid;grid-template-columns:34mm 1fr;gap:1.2mm 4mm;font-size:8.8pt}
+.kv div:nth-child(odd){color:#6b645a}
+.box{background:#fff;border:0.5pt solid #d8d1c5;border-radius:2mm;padding:4mm 5mm}
+.dec td{font-size:7.9pt;padding:.85mm 2.5mm .85mm 0}
+.num{font-size:7.5pt;font-weight:700;color:#b9412f;letter-spacing:.1em}
+</style></head><body>
+
+<!-- 1 COVER -->
+<section class="page" style="padding:0;display:flex;background:#efebe4">
+  <div style="width:112mm;padding:18mm 0 14mm 16mm;display:flex;flex-direction:column">
+    <div class="hdr" style="border:none;margin:0 0 22mm;padding:0"><span class="sec">Design file · Rev D</span></div>
+    <div class="sec" style="font-size:8pt;letter-spacing:.3em;text-transform:uppercase;color:#6b645a;margin-bottom:5mm">Kitchen album-art display</div>
+    <h1 style="font-size:46pt">Now<br>Playing</h1>
+    <p class="serif" style="font-size:14pt;margin:0 0 10mm;color:#3d3830">A six-colour e-ink print of whatever is on the speakers, on a shelf, a table or the kitchen wall.</p>
+    <div class="kv" style="grid-template-columns:24mm 1fr">
+      <div>Display</div><div>13.3" E Ink Spectra 6, portrait, bezel-less</div>
+      <div>Controller</div><div>Seeed XIAO ePaper DIY Kit EE02 (ESP32-S3)</div>
+      <div>Data</div><div>Spotify Web API, currently playing</div>
+      <div>Body</div><div>Flush birch-ply stack, open back, nothing protrudes</div>
+      <div>Power</div><div>Built-in power bank; charges (and runs) from a USB-C port on the side</div>
+      <div>Controls</div><div>Right edge: rocker switch · Check now · Wi-Fi setup</div>
+      <div>Placing</div><div>Shelf, table or wall (mount to come); optional walnut plinth</div>
+    </div>
+    <div style="margin-top:auto" class="small muted">6 December 2026 · Rev D: near-flush rocker switch, firmware v1.0.0, colour-blend theme, dithering close-up, renders in the house · renders are illustrative, not photographic</div>
+  </div>
+  <div style="flex:1;position:relative">
+    <img src="../mockups/house/9a-leaning-on-books-ziggy.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:44% 50%">
+  </div>
+</section>
+
+<!-- 1b IDEA -->
+<section class="page">
+  <div class="hdr"><span class="sec">The idea</span><span class="pg">2</span></div>
+  <div class="cols" style="gap:12mm">
+    <div style="flex:0.95;padding-top:6mm">
+      <h2 style="font-size:24pt;line-height:1.1;margin-bottom:7mm">Art that changes with the music in your house</h2>
+      <p class="serif" style="font-size:13pt;line-height:1.5;color:#3d3830;margin:0 0 6mm">Most pictures on a wall are chosen once and then stop being seen. Now Playing is a picture that keeps changing, and every change comes from your own life. Everyone has a connection to music: the album on while you cook, the record a friend puts on, the one from the summer you were twenty.</p>
+      <p style="font-size:10.5pt;line-height:1.55;margin:0 0 4mm">Whatever is playing in the kitchen becomes a screen-printed sleeve on the shelf, set in the typography of its decade. It is printed in six inks on paper-matte e-ink, so there is no glow, and it stays there after the music stops.</p>
+      <p style="font-size:10.5pt;line-height:1.55;margin:0 0 4mm">It is meant as a piece of furniture first and a gadget second: birch ply, walnut, a matte panel that reads as print rather than screen, and no lights, logos or visible cables. Its value is aesthetic. It should earn its place on a shelf or a wall even when it is switched off, and start a conversation when someone asks what's playing.</p>
+      <p class="small muted" style="margin-top:8mm">This file covers the decisions, the look, how it is built and wired, how the firmware behaves, what it costs, and what is still open.</p>
+    </div>
+    <div style="flex:1.05;padding-top:6mm"><img src="../mockups/house/9b-coffee-table-stone-roses.jpg" style="width:100%;border-radius:1.5mm"><div class="cap">Lying on a coffee table: slim, matte and cable-free, with the rocker, buttons and charge port on the right edge. Illustrative render.</div></div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 3b HOUSE -->
+<section class="page" style="padding:0;background:#efebe4">
+  <img src="../mockups/house/9c-kitchen-wall-currents.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%">
+  <div style="position:absolute;left:15mm;top:12mm;right:15mm;display:flex;justify-content:space-between;font-size:8pt;letter-spacing:.22em;text-transform:uppercase;color:#4d473f"><span>01 · In the house</span><span class="pg" style="letter-spacing:.1em">3</span></div>
+  <div style="position:absolute;left:15mm;bottom:12mm;max-width:120mm;background:rgba(250,248,244,.92);padding:4mm 5mm;border-radius:1.5mm"><div style="font-size:12pt;font-weight:700;margin-bottom:1mm">On the kitchen wall</div><div class="small">Tame Impala, <i>Currents</i>, in the 2010s theme. It reads as a print on the wall, not a screen. The wall mount is still to be designed (see open items). Illustrative render.</div></div>
+</section>
+
+<!-- 2 DECISIONS -->
+<section class="page">
+  <div class="hdr"><span class="sec">02 · Design decisions</span><span class="pg">4</span></div>
+  <h2>What we decided, and why</h2>
+  <table class="dec">
+    <tr><th style="width:9mm">#</th><th style="width:44mm">Decision</th><th style="width:88mm">Choice</th><th>Why</th></tr>
+    <tr><td class="num">01</td><td><b>Display technology</b></td><td>13.3" E Ink Spectra 6 colour e-paper, 1600 × 1200, active area 270 × 203 mm</td><td>Paper-matte, no glare or glow, so it blends into the kitchen. Holds the image with no power. Has the screen-print look. A 12 to 19 s refresh is acceptable.</td></tr>
+    <tr><td class="num">02</td><td><b>Controller</b></td><td>Seeed XIAO ePaper DIY Kit EE02: the panel plus an ESP32-S3 driver board</td><td>The cheapest 13.3" Spectra 6 source by far (about £160 delivered, est.), with the panel and driver sold together; DigiKey is the fallback if Seeed runs out. Its Wi-Fi talks to Spotify directly, so no Raspberry Pi is needed.</td></tr>
+    <tr><td class="num">03</td><td><b>Layout</b></td><td>Portrait. Cover 1200 × 1200 centred, with a 200 px bar above and below in the cover's main ink (the accent: the most abundant ink overall, with black, white and grey counted, so a mostly black cover gets black). Artist in spaced caps at the top; album · year in italic serif at the bottom.</td><td>Record-sleeve proportion for the art, plus a frame that changes with each album. Text is snapped to pure inks so it stays crisp.</td></tr>
+    <tr><td class="num">04</td><td><b>Decade themes</b></td><td>Typography and bar styling follow the decade of the album's release year from Spotify</td><td>Makes it a talking point. <i>Accepted catch:</i> remasters and compilations show their reissue year. There is no extra lookup, to keep it simple.</td></tr>
+    <tr><td class="num">05</td><td><b>Colour blend</b></td><td>A second colour setting beside Classic. Each decade keeps its type and layout, but its bars, rules, boxes and stripes are cut from the cover's own inks. The accent is the most abundant ink overall, neutrals included; grey splits to white or black at mid-tone.</td><td>Ties the frame more closely to each sleeve. Counting black, white and grey stops a dark cover like <i>Kind of Blue</i> getting a stray colour bar.</td></tr>
+    <tr><td class="num">06</td><td><b>Body</b></td><td>Two-layer birch-ply stack, open back: 3 mm front skin (panel bonded to it) and an 18 mm routed core, inset 10 mm so the screen floats. Power bank and board sit flush in their bays, held by brass turn-buttons.</td><td>Everything sits inside and flush, with no plate, straps or cover. The open back is lighter, shows the build, and gives easy access to the bank and board. The layered edge looks good in birch.</td></tr>
+    <tr><td class="num">07</td><td><b>Stand</b></td><td>Walnut plinth, 260 × 70 × 40 mm, with a groove that holds the panel at a 12° lean. Travertine is an alternative.</td><td>Modernist, shelf-friendly and easy to lift off. The plinth holds no electronics.</td></tr>
+    <tr><td class="num">08</td><td><b>Power</b></td><td>Slim power bank inside the core. Its charge input is brought out to a USB-C port on the right edge. Plug a wall charger in there to top it up, or leave it plugged in (pass-through).</td><td>Portable, with one port and no parallel supplies to manage. The board's own battery socket is left empty.</td></tr>
+    <tr><td class="num">09</td><td><b>On/off</b></td><td>Arcolectric (Bulgin) 8600-series curved rocker, black, I/O legend (H8600VBAAS, RS 320-001), snapped into the right edge with its bezel rebated so it stands about 1.5 mm proud. Switches the 5 V line from the power bank.</td><td><i>Rev D:</i> the bat toggle stuck out about 20 mm. The rocker keeps a firm, clunky click and the look of British kit from the 70s and 80s, but sits nearly flush and no further out than the buttons. When off, e-ink keeps the last cover, which also works as "hold". No latch board.</td></tr>
+    <tr><td class="num">10</td><td><b>Buttons</b></td><td>CHECK NOW and WI-FI SETUP, 12 mm buttons on the right edge, wired across the board's own KEY1 and KEY2</td><td>The only two actions that need a button. No hold button (switch off instead) and no battery button (read the power bank).</td></tr>
+    <tr><td class="num">11</td><td><b>Data source</b></td><td>Spotify Web API <span class="small">GET /me/player/currently-playing</span>, polled. One-time PKCE sign-in from a phone at nowplaying.local, so no client secret is stored.</td><td>Audio goes over Bluetooth to the JBL speakers, so there is no local metadata to read.</td></tr>
+  </table>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 4 FRONT LAYOUT -->
+<section class="page">
+  <div class="hdr"><span class="sec">03 · Front layout</span><span class="pg">5</span></div>
+  <h2>Bezel-less layout, standard theme</h2>
+  <div class="cols" style="gap:5mm">
+    <div style="flex:1"><img src="../mockups/5-bezel-less-stone-roses-nevermind.jpg" style="width:100%"></div>
+    <div style="flex:1"><img src="../mockups/6-bezel-less-floyd-rumours.jpg" style="width:100%"></div>
+  </div>
+  <div class="cols" style="margin-top:4mm">
+    <div style="flex:1"><h3>Grid (panel pixels, portrait)</h3><ul><li>Canvas 1200 × 1600.</li><li>Top bar 0–200: artist, spaced capitals, keyline at 185.</li><li>Cover 200–1400, full width.</li><li>Bottom bar 1400–1600: <span class="serif">Album · Year</span>.</li></ul></div>
+    <div style="flex:1"><h3>Colour</h3><ul><li>The accent is the cover's most abundant ink, with black, white and grey counted (grey splits at mid-tone). A black or white accent flips the bars to the opposite neutral so they stay readable.</li><li>Covers: Floyd–Steinberg dither with gentle saturation, compressed into the panel's range.</li><li>Strong blues and cyans (for example <i>Nevermind</i>) go grey-violet. That is a limit of Spectra 6.</li></ul></div>
+    <div style="flex:1"><h3>Type</h3><ul><li>Drawn on its own layer and snapped to pure inks, with no dithering.</li><li>Avoid ultralight weights: thin strokes break up on e-ink.</li><li>Text in the bars only, never over the art.</li></ul></div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 4b DITHERING -->
+<section class="page">
+  <div class="hdr"><span class="sec">03 · Front layout, dithering close-up</span><span class="pg">6</span></div>
+  <h2>How six inks make the picture</h2>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4mm">
+    <div><img src="dithering/d1-cover.png" style="width:100%"><div class="cap"><b>1 · The cover.</b> The original artwork, with the area shown next marked.</div></div>
+    <div><img src="dithering/d2-orig.png" style="width:100%"><div class="cap"><b>2 · Original, close up.</b> Smooth tones: thousands of colours.</div></div>
+    <div><img src="dithering/d3-dith.png" style="width:100%"><div class="cap"><b>3 · On the panel, same area.</b> Every pixel is one of six inks. The small box is shown next.</div></div>
+    <div><img src="dithering/d4-pix.png" style="width:100%"><div class="cap"><b>4 · 40 × 40 panel pixels.</b> The lemon's edge: yellow, red, green and white dots mixed.</div></div>
+  </div>
+  <div class="cols" style="margin-top:5mm;gap:8mm">
+    <div style="flex:1.2">
+      <h3 style="margin-top:0">What is happening</h3>
+      <p style="margin:0 0 2mm">The panel can only print six inks, with no in-between shades. The firmware matches each pixel to the nearest ink and passes the leftover colour error on to the pixels to its right and below (Floyd–Steinberg dithering). So a patch that should be olive becomes a mix of green, yellow and black dots in the right proportions.</p>
+      <p style="margin:0">Each dot is about 0.17 mm across (1200 pixels over 203 mm, roughly 150 per inch). At arm's length the eye blends them back into tones, much as it does with a screen print or a newspaper photo. Up close the grain is visible, and that is part of the look.</p>
+    </div>
+    <div style="flex:1">
+      <h3 style="margin-top:0">The six inks, and their share of this cover</h3>
+      <table>
+        <tr><td style="width:8mm"><span style="display:inline-block;width:6mm;height:4mm;background:rgb(54,102,72)"></span></td><td>Green</td><td class="n">55.6%</td></tr>
+        <tr><td><span style="display:inline-block;width:6mm;height:4mm;background:rgb(168,42,38)"></span></td><td>Red</td><td class="n">18.9%</td></tr>
+        <tr><td><span style="display:inline-block;width:6mm;height:4mm;background:rgb(205,205,198);outline:.3pt solid #aaa"></span></td><td>White (a light grey on the real panel)</td><td class="n">11.1%</td></tr>
+        <tr><td><span style="display:inline-block;width:6mm;height:4mm;background:rgb(30,30,34)"></span></td><td>Black</td><td class="n">7.0%</td></tr>
+        <tr><td><span style="display:inline-block;width:6mm;height:4mm;background:rgb(42,72,150)"></span></td><td>Blue</td><td class="n">6.7%</td></tr>
+        <tr><td><span style="display:inline-block;width:6mm;height:4mm;background:rgb(222,200,40)"></span></td><td>Yellow</td><td class="n">0.7%</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:2mm">Share of dithered pixels on the panel. The accent rule counts the source pixels instead (tints to their nearest colour, the rest to black or white), which gives green 33%: still the most abundant ink, so green is the accent. Swatch colours are the simulation's, not measured from a panel.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 5 DECADES -->
+<section class="page">
+  <div class="hdr"><span class="sec">04 · Decade themes</span><span class="pg">7</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.5mm 5mm;width:232mm;margin:0 auto">
+    <img src="../mockups/eras-real/1950s-1960s.jpg" style="width:100%">
+    <img src="../mockups/eras-real/1970s-1980s.jpg" style="width:100%">
+    <img src="../mockups/eras-real/1990s-2000s.jpg" style="width:100%">
+    <img src="../mockups/eras-real/2010s-2020s.jpg" style="width:100%">
+  </div>
+  <p class="cap" style="margin-top:2.5mm">The theme is chosen from <b>album.release_date</b> in Spotify's currently-playing response: year → decade → theme. Reissues and remasters show their reissue year, which is accepted. Podcasts and items with no year use the standard theme. Album art © the respective rights holders; private design mockups only.</p>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 5b MORE SLEEVES -->
+<section class="page">
+  <div class="hdr"><span class="sec">04 · Decade themes, more sleeves</span><span class="pg">8</span></div>
+  <img src="../mockups/8-led-zeppelin-ziggy-stardust.jpg" style="width:205mm;margin:0 auto">
+  <p class="cap" style="margin-top:3mm;text-align:center">Two more 1960s and 1970s sleeves: Led Zeppelin (1969) and Ziggy Stardust (1972). Album art © the respective rights holders; private design mockups only.</p>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 5c COLOUR BLEND -->
+<section class="page">
+  <div class="hdr"><span class="sec">04 · Decade themes, colour blend</span><span class="pg">9</span></div>
+  <h2>Colour blend: the frame takes its colours from the cover</h2>
+  <img src="colour-blend/contact-crop.jpg" style="width:100%">
+  <div class="cols" style="margin-top:4mm;gap:8mm">
+    <div style="flex:1.1">
+      <h3 style="margin-top:0">The accent rule (black, white and grey count)</h3>
+      <ul>
+        <li>Every cover pixel is counted under one of the six inks. A real tint goes to its nearest colour; anything else goes to black or white by brightness, with grey split at mid-tone.</li>
+        <li>The <b>accent</b> is the most abundant ink overall. So <i>Dark Side</i>, <i>Kind of Blue</i> and <i>Thriller</i> get black, <i>Revolver</i> gets white, <i>Nevermind</i> blue, <i>In Rainbows</i> red, <i>The Stone Roses</i> green and <i>Rumours</i> yellow.</li>
+        <li>Bars: the opposite neutral when the accent is black or white, so they stay readable; the cover's main neutral when it is a colour. A yellow accent always gets black bars.</li>
+        <li>Colours above 0.4% still feed the 70s stripe, so <i>Dark Side</i> keeps its prism. A runner-up colour above 2% can set the 70s name in yellow.</li>
+      </ul>
+    </div>
+    <div style="flex:0.9">
+      <h3 style="margin-top:0">Per decade</h3>
+      <ul>
+        <li><b>1950s–60s:</b> solid accent top bar, black caps and rule, year in an accent box.</li>
+        <li><b>1970s–80s:</b> accent top band, italic serif name, stripe of the cover's own inks.</li>
+        <li><b>1990s–2000s:</b> name on an accent "tape" strip with a shadow, accent year block.</li>
+        <li><b>2010s–20s:</b> plain top bar with an accent keyline, whole bottom bar in the accent.</li>
+      </ul>
+      <p class="small muted">Top row: Classic (v1.0). Bottom row: Colour blend. Firmware patch against v1.0.0, tested on a computer, not yet built for the board; thresholds tuned on 10 sample covers.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+<section class="page">
+  <div class="hdr"><span class="sec">04 · Decade themes, colour blend</span><span class="pg">10</span></div>
+  <img src="../mockups/10-colour-blend/10e-one-cover-four-eras.jpg" style="width:100%;margin-top:4mm">
+  <p class="cap">One cover through all four decades in Colour blend. Album art © the respective rights holders; private design mockups only.</p>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 5x PLINTH RENDERS -->
+<section class="page">
+  <div class="hdr"><span class="sec">05 · On the plinth</span><span class="pg">11</span></div>
+  <div class="cols" style="gap:6mm">
+    <div style="flex:1"><img src="render-front-floyd.jpg" style="width:100%;border-radius:1.5mm"><div class="cap">Front three-quarter: the 1970s theme on the walnut plinth. Bars take the cover's inks; the panel's 3–7 mm unprinted border reads as a thin grey keyline.</div></div>
+    <div style="flex:1"><img src="render-side-controls.jpg" style="width:100%;border-radius:1.5mm"><div class="cap">Side three-quarter: the controls on the right edge, set back under the screen's overhang. From the top: black rocker switch (ON end raised), CHECK NOW (red), WI-FI SETUP (cream), and the USB-C charge port near the bottom.</div></div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+<section class="page">
+  <div class="hdr"><span class="sec">05 · On the plinth, rear</span><span class="pg">12</span></div>
+  <div class="cols" style="gap:6mm">
+    <div style="flex:1.2"><img src="render-back-open.jpg" style="width:100%;border-radius:1.5mm"><div class="cap">Open back: the routed core with the power bank bay (bottom), the EE02 board bay (middle), the switch bay along the right edge and a wire channel. Brass turn-buttons hold the bank and board. Everything sits at or below the core's back face.</div></div>
+    <div style="flex:0.8" class="small"><h3 style="margin-top:0">Finishing the open back</h3><ul><li>Oil the whole core, bays included. Or stain the bay floors black so the electronics recede.</li><li>Run the wires in the routed channels with a dab of hot glue every few cm, so none stand proud.</li><li>A thin cork or felt pad under the bank and board stops rattle and protects the front skin.</li><li>Label nothing: the brass turn-buttons, the black rocker and the chrome buttons do the talking.</li></ul></div>
+  </div>
+  <p class="small muted" style="margin-top:2mm">Renders are simple 3D illustrations for proportion and placement. The cover simulations are dithered to the six Spectra 6 inks (black, a light-grey "white", yellow, red, blue and green), so their colours are close to what the panel will show.</p>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 6 CONSTRUCTION -->
+<section class="page">
+  <div class="hdr"><span class="sec">06 · Construction</span><span class="pg">13</span></div>
+  <div class="cols" style="gap:7mm">
+  <div style="flex:0 0 166mm">
+  <svg viewBox="-30 -24 382 312" width="166mm" height="136mm" font-family="Liberation Sans, sans-serif">
+    <defs>
+      <pattern id="ply" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#dcc49c"/><path d="M0 5.5h6" stroke="#cfb589" stroke-width=".5"/></pattern>
+      <marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#555"/></marker>
+    </defs>
+    <text x="-10" y="-14" font-size="7" font-weight="700" fill="#1d1b18">18 mm CORE, SEEN FROM THE FRONT (back is open) · mm</text>
+    <rect x="-10" y="-10" width="209" height="285" fill="none" stroke="#999" stroke-dasharray="1 1.5" stroke-width=".45"/>
+    <rect x="-7" y="-7" width="203" height="279" fill="none" stroke="#8a6c44" stroke-dasharray="3 2" stroke-width=".5"/>
+    <rect x="0" y="0" width="189" height="265" fill="url(#ply)" stroke="#6a5536" stroke-width=".8"/>
+    <!-- bays -->
+    <g fill="#9c7a4c" stroke="#6a5536" stroke-width=".5">
+      <rect x="20" y="15" width="120" height="44" fill="#c9ae80" stroke-dasharray="2 1.5"/>
+      <rect x="35" y="75" width="96" height="66"/>
+      <rect x="30" y="170" width="110" height="74"/>
+      <rect x="156" y="20" width="30" height="90"/>
+      <rect x="150" y="222" width="36" height="30"/>
+      <rect x="131" y="104" width="25" height="8"/>
+      <rect x="80" y="141" width="8" height="29"/>
+      <rect x="140" y="232" width="10" height="8"/>
+    </g>
+    <rect x="41" y="81" width="84" height="54" fill="#2b7049"/><text x="83" y="111" font-size="6" fill="#fff" text-anchor="middle">EE02 board</text>
+    <rect x="33" y="174" width="104" height="66" rx="4" fill="#3a3a3a"/><text x="85" y="210" font-size="6" fill="#eee" text-anchor="middle">power bank</text>
+    <rect x="45" y="148" width="70" height="5" fill="none" stroke="#7a4fc0" stroke-width=".8" stroke-dasharray="2 1"/>
+    <!-- edge controls -->
+    <g stroke="#555" stroke-width=".5">
+      <rect x="189" y="22" width="1.5" height="21" fill="#2a2826"/><rect x="190.5" y="23.5" width="2.5" height="18" rx=".8" fill="#141312"/>
+      <rect x="189" y="53.5" width="3" height="13" fill="#c0453a"/>
+      <rect x="189" y="75.5" width="3" height="13" fill="#efe8da"/>
+      <rect x="189" y="232" width="2" height="10" fill="#222"/>
+    </g>
+    <g fill="#c9a447" stroke="#7a5f1f" stroke-width=".4"><rect x="26" y="203" width="8" height="3" rx="1"/><rect x="136" y="203" width="8" height="3" rx="1"/><rect x="31" y="106" width="8" height="3" rx="1"/><rect x="127" y="106" width="8" height="3" rx="1"/></g>
+    <!-- dims -->
+    <path d="M0 -3 H189" stroke="#555" stroke-width=".4" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="94" y="-4.5" font-size="5.5" text-anchor="middle" fill="#333">189 (core)</text>
+    <path d="M-17 0 V265" stroke="#555" stroke-width=".4" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="-19" y="132" font-size="5.5" text-anchor="middle" fill="#333" transform="rotate(-90 -19 132)">265</text>
+    <g font-size="5.4" fill="#1d1b18">
+      <path d="M209 32 H222" stroke="#555" stroke-width=".35"/><text x="224" y="29" font-weight="700">A · Switch bay, right edge</text><text x="224" y="35.5">30 × 90 × 18 mm through-cut. Rocker: 21 × 15 ×</text><text x="224" y="42">1.5 mm bezel rebate, 19.7 × 12.9 mm square hole,</text><text x="224" y="48.5">wall 2–3 mm. Buttons: wall thinned to 3 mm.</text>
+      <path d="M131 100 H222" stroke="#555" stroke-width=".35"/><text x="224" y="94" font-weight="700">B · Controller bay</text><text x="224" y="100.5">96 × 66 mm, room for the USB-C lead (J2).</text><text x="224" y="107">Dashed purple: FPC slot in the front skin.</text>
+      <path d="M140 200 H222" stroke="#555" stroke-width=".35"/><text x="224" y="194" font-weight="700">C · Power bank bay</text><text x="224" y="200.5">110 × 74 mm for a ~104 × 66 × 13 mm bank.</text><text x="224" y="207">Sits on cork; brass turn-buttons hold it.</text>
+      <path d="M191 237 H222" stroke="#555" stroke-width=".35"/><text x="224" y="234" font-weight="700">D · Charge port (J1)</text><text x="224" y="240.5">Panel-mount USB-C extension into the</text><text x="224" y="247">bank's input. Plug in a wall charger here.</text>
+      <path d="M140 37 H150" stroke="#555" stroke-width=".35"/>
+      <text x="224" y="126" font-weight="700">E · Lightening pocket (optional)</text><text x="224" y="132.5">Top-left, dashed. Saves ~30 g.</text>
+      <text x="224" y="144" font-weight="700">F · Brass turn-buttons</text><text x="224" y="150.5">4 small swivel catches hold bank and board.</text>
+      <text x="224" y="162" font-weight="700">Outlines</text><text x="224" y="168.5">Dotted: panel 209 × 285.</text><text x="224" y="175" fill="#8a6c44">Dashed: front skin 203 × 279.</text>
+    </g>
+  </svg>
+  </div>
+  <div style="flex:1">
+    <h3 style="margin-top:0">The stack (side section, not to scale)</h3>
+    <svg viewBox="0 0 120 72" width="100%" font-family="Liberation Sans, sans-serif">
+      <rect x="10" y="4" width="2" height="62" fill="#9aa0a4"/>
+      <rect x="12" y="5" width="1" height="60" fill="#333"/>
+      <rect x="13" y="6" width="5" height="58" fill="#dcc49c" stroke="#6a5536" stroke-width=".35"/>
+      <rect x="18" y="12" width="26" height="46" fill="#dcc49c" stroke="#6a5536" stroke-width=".35"/>
+      <rect x="21" y="34" width="20" height="18" fill="#3a3a3a"/>
+      
+      <g font-size="3.6" fill="#1d1b18">
+        <text x="0" y="3">panel</text>
+        <text x="56" y="9">0.85 mm glass panel + 1 mm tape</text>
+        <text x="56" y="17">3 mm front skin, 203 × 279</text>
+        <text x="56" y="25">18 mm routed core, 189 × 265</text>
+        <text x="56" y="33">open back, bays flush</text>
+        <text x="56" y="45">power bank in its bay</text>
+        <text x="56" y="57">overall depth ≈ 23 mm</text>
+      </g>
+      <path d="M44 32 H54 M41 44 H54" stroke="#777" stroke-width=".3"/>
+    </svg>
+    <h3>Weight estimate</h3>
+    <table>
+      <tr><td>Panel (glass)</td><td class="n">~130 g</td></tr>
+      <tr><td>Front skin, 3 mm birch</td><td class="n">~115 g</td></tr>
+      <tr><td>Core, 18 mm birch, after routing</td><td class="n">~230–300 g</td></tr>
+            <tr><td>Power bank, board, switches, wire</td><td class="n">~180 g</td></tr>
+      <tr><td><b>Total, off the plinth</b></td><td class="n"><b>~0.65–0.75 kg</b></td></tr>
+    </table>
+    <p class="small muted">Close to a 13" iPad in a case. To trim it further, use poplar ply for the core (about 80 g less, with a plainer edge) or route bigger lightening pockets.</p>
+  </div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 7 SCHEMATIC -->
+<section class="page">
+  <div class="hdr"><span class="sec">07 · Power and controls schematic</span><span class="pg">14</span></div>
+  <svg viewBox="0 0 1120 600" width="267mm" height="143mm" font-family="Liberation Sans, sans-serif" style="background:#fff;border:0.5pt solid #d8d1c5;border-radius:2mm">
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#e6e1d8"/></pattern>
+      <g id="gnd"><path d="M0 0 V10 M-12 10 H12 M-8 15 H8 M-4 20 H4" stroke="#1d1b18" stroke-width="2" fill="none"/></g>
+    </defs>
+    <rect width="1120" height="600" fill="url(#grid)"/>
+    <style>
+      .w{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+      .v{stroke:#c0392b}.k{stroke:#1d1b18}.s{stroke:#b07d1a}.c{stroke:#8f8a82;stroke-dasharray:7 5}
+      .bx{fill:#fff;stroke:#1d1b18;stroke-width:1.8}
+      .ref{font-size:13px;font-weight:700;fill:#1d1b18}
+      .val{font-size:11.5px;fill:#5b554c}
+      .pin{font-size:11px;fill:#1d1b18}
+      .net{font-size:11.5px;font-weight:700}
+      .dot{fill:#1d1b18}
+    </style>
+
+    <!-- sources -->
+    <rect x="30" y="122" width="150" height="56" rx="8" fill="#eef2f7" stroke="#6d7a8a" stroke-width="1.4"/>
+    <text x="44" y="146" class="ref">USB-C wall charger</text><text x="44" y="164" class="val">optional, any 5 V</text>
+    <path class="w c" d="M180 150 H196"/>
+    <rect x="196" y="128" width="44" height="44" class="bx" fill="#f3f1ec"/>
+    <text x="196" y="120" class="ref">J1</text><text x="218" y="120" class="val">CHARGE port</text>
+    <text x="30" y="200" class="val">J1: panel-mount USB-C extension</text><text x="30" y="215" class="val">in the right edge</text>
+    <path d="M240 150 H270" stroke="#6d7a8a" stroke-width="5"/>
+    <rect x="270" y="70" width="150" height="170" rx="6" class="bx" fill="#f0f0ee"/>
+    <text x="270" y="62" class="ref">BT1</text><text x="302" y="62" class="val">power bank, ~5,000 mAh</text>
+    <text x="280" y="154" class="pin">IN</text>
+    <text x="410" y="114" class="pin" text-anchor="end">OUT +5 V</text>
+    <text x="410" y="204" class="pin" text-anchor="end">OUT GND</text>
+    <text x="280" y="226" class="val">pass-through, always-on</text>
+    <!-- VBUS through SW1 -->
+    <path class="w v" d="M420 110 H560"/>
+    <text x="440" y="102" class="net" fill="#c0392b">+5 V</text>
+    <circle cx="566" cy="110" r="6" fill="#fff" stroke="#c0392b" stroke-width="2.4"/>
+    <circle cx="626" cy="110" r="6" fill="#fff" stroke="#c0392b" stroke-width="2.4"/>
+    <path class="w v" d="M570 106 L620 80"/>
+    <text x="596" y="62" class="ref" text-anchor="middle">SW1</text>
+    <text x="596" y="140" class="val" text-anchor="middle">ON/OFF · SPST rocker</text>
+    <text x="596" y="155" class="val" text-anchor="middle">Arcolectric H8600VBAAS</text>
+    <path class="w v" d="M632 110 H730"/>
+    <text x="648" y="102" class="net" fill="#c0392b">+5 V SW</text>
+
+    <!-- GND to J2 -->
+    <path class="w k" d="M420 200 H700 V170 H730"/>
+    <circle cx="700" cy="320" r="0" />
+    <text x="500" y="194" class="net" fill="#1d1b18">GND (never switched)</text>
+
+    <!-- J2 -->
+    <rect x="730" y="84" width="70" height="110" class="bx" fill="#f3f1ec"/>
+    <text x="730" y="76" class="ref">J2</text><text x="730" y="212" class="val">plug</text>
+    <text x="738" y="114" class="pin">VBUS</text><text x="738" y="174" class="pin">GND</text>
+    <path d="M800 100 h14 v80 h-14" fill="#1d1b18"/>
+
+    <!-- U1 -->
+    <rect x="814" y="70" width="170" height="270" class="bx" fill="#f2f6f1"/>
+    <text x="814" y="62" class="ref">U1</text><text x="840" y="62" class="val">Seeed EE02 driver board</text>
+    <text x="826" y="96" class="val">XIAO ESP32-S3 Plus</text>
+    <text x="826" y="140" class="pin">USB-C 5 V in</text>
+    <text x="826" y="220" class="pin" fill="#9a9286">BAT (JST)</text>
+    <path d="M900 212 l10 10 m0 -10 l-10 10" stroke="#c0392b" stroke-width="2"/><text x="916" y="221" class="val">leave empty</text>
+    <text x="826" y="246" class="val">battery switch: OFF</text>
+    <text x="836" y="328" class="pin" text-anchor="middle">KEY1</text>
+    <text x="906" y="328" class="pin" text-anchor="middle">KEY2</text>
+    <text x="962" y="328" class="pin" text-anchor="middle">GND</text>
+    <text x="976" y="178" class="pin" text-anchor="end">FPC</text>
+
+    <!-- FPC -->
+    <path d="M984 172 H1010" stroke="#7a4fc0" stroke-width="10"/>
+    <rect x="1010" y="110" width="90" height="130" class="bx" fill="#efefef"/>
+    <text x="1018" y="134" class="ref">DS1</text><text x="1018" y="152" class="val">13.3" Spectra 6</text><text x="1018" y="168" class="val">1600 × 1200</text><text x="1018" y="184" class="val">portrait</text>
+
+    <!-- buttons -->
+    <path class="w s" d="M836 340 V420"/>
+    <circle cx="836" cy="426" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <circle cx="836" cy="466" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <path class="w k" d="M818 420 V472 M818 446 H802"/><path class="w k" d="M802 438 V454"/>
+    <path class="w k" d="M836 471 V490"/><use href="#gnd" x="836" y="490"/>
+    <text x="772" y="400" class="ref" text-anchor="end">SW2</text>
+    <text x="772" y="416" class="val" text-anchor="end">CHECK NOW</text>
+    <text x="772" y="431" class="val" text-anchor="end">momentary, N/O</text><text x="772" y="446" class="val" text-anchor="end">hold 5 s: maintenance</text>
+    <text x="846" y="392" class="net" fill="#b07d1a">KEY1 · GPIO2</text>
+
+    <path class="w s" d="M906 340 V420"/>
+    <circle cx="906" cy="426" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <circle cx="906" cy="466" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <path class="w k" d="M924 420 V472 M924 446 H940"/><path class="w k" d="M940 438 V454"/>
+    <path class="w k" d="M906 471 V490"/><use href="#gnd" x="906" y="490"/>
+    <text x="950" y="436" class="ref">SW3</text>
+    <text x="950" y="452" class="val">WI-FI SETUP</text>
+    <text x="950" y="467" class="val">momentary, N/O</text>
+    <text x="950" y="482" class="val">hold 3 s: setup hotspot</text>
+    <text x="916" y="392" class="net" fill="#b07d1a">KEY2 · GPIO3</text>
+    <path class="w k" d="M962 340 V360"/><use href="#gnd" x="962" y="360"/>
+
+    <!-- notes -->
+    <g font-size="11.5" fill="#1d1b18">
+      <text x="30" y="420" font-weight="700" font-size="12.5">Notes</text>
+      <text x="30" y="440">1. One power path: charger → bank → SW1 → board. Don't use U1's own USB-C</text>
+      <text x="44" y="456">port day to day (it bypasses SW1). The bank must support pass-through charging.</text>
+      <text x="30" y="474">2. J1 is a plain USB-C extension, so the bank does the USB-C handshake itself.</text>
+      <text x="30" y="492">3. SW2 and SW3 sit in parallel with the on-board KEY1 (GPIO2) and KEY2 (GPIO3), active-low.</text>
+      <text x="44" y="508">GPIOs are from a reading of Seeed's schematic: check them on the bench via the boot log.</text>
+      <text x="30" y="526">4. SW1 off = hard power cut. E-ink keeps the last image. Off mid-refresh may leave</text>
+      <text x="44" y="542">a smeared frame, which the next refresh clears. It does no harm.</text>
+      <text x="30" y="560">5. Current is well under 0.5 A: 24–26 AWG stranded wire. Heat-shrink every joint.</text>
+    </g>
+
+    <!-- title block -->
+    <g transform="translate(780,520)">
+      <rect width="320" height="66" fill="#faf8f4" stroke="#1d1b18" stroke-width="1.4"/>
+      <path d="M0 26 H320 M200 26 V66 M260 26 V66" stroke="#1d1b18" stroke-width="1"/>
+      <text x="10" y="18" font-size="12.5" font-weight="700">NOW PLAYING · power &amp; controls</text>
+      <text x="10" y="42" font-size="9" fill="#6b645a">DRAWING</text><text x="10" y="58" font-size="11">Schematic, not to scale</text>
+      <text x="208" y="42" font-size="9" fill="#6b645a">REV</text><text x="208" y="58" font-size="11">D</text>
+      <text x="268" y="42" font-size="9" fill="#6b645a">DATE</text><text x="268" y="58" font-size="11">06-12-26</text>
+    </g>
+  </svg>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 8 SOFTWARE -->
+<section class="page">
+  <div class="hdr"><span class="sec">08 · How it behaves</span><span class="pg">15</span></div>
+  <div class="cols">
+    <div style="flex:1">
+      <h2>Firmware behaviour</h2>
+      <p class="small muted" style="margin:-2mm 0 2mm">Firmware v1.0.0 is written (Arduino, ESP32-S3). Layout, dithering, sleep timing and sign-in are tested on a computer; it has not yet been built and run on the board.</p>
+      <h3>Polling (sleep until the track ends)</h3>
+      <ul>
+        <li>After each check, deep-sleep until about 2 s after the current track should end, at most <b>15 s</b> while music plays.</li>
+        <li>Paused: check every <b>2 min</b>. Overnight (00:00–07:00) with nothing playing: every <b>15 min</b>. All adjustable.</li>
+        <li>Redraw <b>only when the album changes</b>, not on every track. Each refresh takes 12–19 s with a flash.</li>
+        <li>Back off on errors, and obey Spotify's Retry-After when it answers 429.</li>
+      </ul>
+      <h3>Controls</h3>
+      <ul>
+        <li><b>ON/OFF</b> rocker: hard power. The last cover stays on screen while off.</li>
+        <li><b>CHECK NOW</b> (KEY1, GPIO2): press to ask Spotify straight away. <b>Hold 5 s</b> for maintenance mode: settings, Spotify sign-in, and firmware updates by uploading a .bin at <b>nowplaying.local/update</b> (over the air).</li>
+        <li><b>WI-FI SETUP</b> (KEY2, GPIO3): <b>hold 3 s</b> to open the hotspot <b>NowPlaying-Setup</b> with a page for the home Wi-Fi details.</li>
+        <li>KEY3 on the board (GPIO5): redraw the current cover.</li>
+      </ul>
+      <h3>Rendering</h3>
+      <ul>
+        <li>Fetch the cover, scale it to 1200 px, and Floyd–Steinberg dither it to the six inks with a gentle saturation lift.</li>
+        <li>Accent: the most abundant ink, with black, white and grey counted. Theme from the release-year decade. Colour setting: Classic or Colour blend (local settings page).</li>
+        <li>Text is crisp 1-bit type (Inter, Caladea, JetBrains Mono), never dithered, then one full refresh.</li>
+      </ul>
+    </div>
+    <div style="flex:1">
+      <h2>Spotify connection</h2>
+      <div class="kv">
+        <div>Endpoint</div><div>GET /me/player/currently-playing</div>
+        <div>Scope</div><div>user-read-currently-playing</div>
+        <div>Auth</div><div>Authorization Code with PKCE, done once from a phone or laptop at <b>http://nowplaying.local</b>. No client secret exists. The refresh token is kept only on the device.</div>
+        <div>Redirect URI</div><div>http://127.0.0.1:8888/callback (Spotify no longer accepts "localhost"). The browser fails to load it; paste that address into the device's page to finish.</div>
+        <div>App mode</div><div>Development Mode. Since February 2026 the app owner needs Premium, and the app is limited to 5 users.</div>
+        <div>Year field</div><div>album.release_date (with release_date_precision); still provided after the February 2026 changes</div>
+      </div>
+      <h3>Running time on the built-in power bank (paper estimates)</h3>
+      <table>
+        <tr><th>Use</th><th>Cap while playing</th><th>Estimate (5,000 mAh)</th></tr>
+        <tr><td>4 h music a day</td><td>10 s</td><td>~3 weeks</td></tr>
+        <tr><td>4 h music a day</td><td>20 s</td><td>~4 weeks</td></tr>
+        <tr><td>8 h music a day</td><td>10 s</td><td>~12 days</td></tr>
+      </table>
+      <p class="small muted">These figures were worked out for a 5,000 mAh LiPo. Through a power bank, expect somewhat less because of conversion losses. If the bank switches itself off at low draw, the board loses power between checks. Left on the charger (pass-through), running time doesn't matter.</p>
+      <p class="small"><span class="tag r">Security</span> With PKCE there is no client secret to leak. Keep the refresh token on the device and out of any shared code repository.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 9 BOM -->
+<section class="page">
+  <div class="hdr"><span class="sec">09 · Materials</span><span class="pg">16</span></div>
+  <h2 style="margin-bottom:2mm">Bill of materials</h2>
+  <table>
+    <tr><th style="width:8mm">Ref</th><th style="width:60mm">Item</th><th style="width:10mm">Qty</th><th style="width:92mm">Spec / suggested source</th><th style="width:30mm">Price</th><th>Notes</th></tr>
+    <tr><td>U1 DS1</td><td><b>Seeed XIAO ePaper DIY Kit EE02</b></td><td>1</td><td>13.3" Spectra 6 panel plus ESP32-S3 driver board · Seeed Studio. Fallback: DigiKey.</td><td>$156.45 <span class="tag g">checked</span><br>~£160 delivered <span class="tag">est.</span></td><td>Cheapest 13.3" Spectra 6 source found (6 Dec 2026 sweep). Includes shipping and UK import VAT in the delivered estimate.</td></tr>
+    <tr><td>SW1</td><td>Curved rocker switch, SPST on-off, snap-in</td><td>1</td><td>Arcolectric (Bulgin) H8600VBAAS, black, I/O legend · RS 320-001. Cut-out 19.7 × 12.9 mm for a 2–3 mm wall; 10 A 250 V AC / 28 V DC, so 5 V 3 A is well inside it.</td><td>£2.59 ex VAT <span class="tag g">checked</span></td><td>Bezel about 21 × 15 mm (est.). Red or white rockers exist in the series if wanted.</td></tr>
+    <tr><td>SW2 SW3</td><td>Momentary push buttons, normally open</td><td>2</td><td>Panel-mount, 12 mm, chrome bezel, body under ~25 mm deep. One red (Check now), one cream (Wi-Fi).</td><td>~£3–6 each <span class="tag">est.</span></td><td>Pick ones that match the rocker's retro look.</td></tr>
+    <tr><td>J1</td><td>Panel-mount USB-C extension</td><td>1</td><td>USB-C female (panel-mount, screw ears) to USB-C male, short, right-angle on the male end</td><td>~£5–8 <span class="tag">est.</span></td><td>The charge port on the right edge, feeding the bank's input.</td></tr>
+    <tr><td>J2</td><td>Short bank-to-board cable</td><td>1</td><td>Matches the bank's output (USB-A or USB-C) to USB-C, about 20 cm. The red 5 V wire is cut and run through SW1.</td><td>~£3–5 <span class="tag">est.</span></td><td>Right-angle plugs save bay depth.</td></tr>
+        <tr><td>BT1</td><td>Slim power bank, ~5,000 mAh</td><td>1</td><td><b>Always-on or low-current mode</b> and <b>pass-through charging</b>, no bigger than about 104 × 66 × 14 mm</td><td>~£15–25 <span class="tag">est.</span></td><td>Test both features before routing the bay.</td></tr>
+    
+    <tr><td>—</td><td>Birch plywood, 3 mm</td><td>1</td><td>Front skin, 203 × 279 mm</td><td>~£4–6 <span class="tag">est.</span></td><td></td></tr>
+    <tr><td>—</td><td>Birch plywood, 18 mm</td><td>1</td><td>Core, 189 × 265 mm</td><td>~£8–12 <span class="tag">est.</span></td><td>Poplar ply is lighter, but its edge is plainer.</td></tr>
+    <tr><td>—</td><td>Walnut block (or travertine)</td><td>1</td><td>About 260 × 70 × 40 mm, finished</td><td>~£15–30 <span class="tag">est.</span></td><td>Groove about 6 mm wide (panel plus front skin) at a 12° lean.</td></tr>
+    <tr><td>—</td><td>Brass turn-buttons</td><td>4</td><td>Small brass cabinet turn-buttons (swivel catches) with screws</td><td>~£5 <span class="tag">est.</span></td><td>Hold the bank and board in their bays.</td></tr>
+    <tr><td>—</td><td>Panel bonding tape</td><td>1</td><td>Thin double-sided foam tape (VHB type), about 1 mm</td><td>~£5 <span class="tag">est.</span></td><td>Strips, not full coverage, so the panel can be removed.</td></tr>
+    <tr><td>—</td><td>Wood glue and foam pads</td><td>—</td><td>PVA glue for the front skin to the core; thin cork or felt to stop the bank and board rattling; hot glue for wires</td><td>~£4 <span class="tag">est.</span></td><td></td></tr>
+    <tr><td>—</td><td>Wire and consumables</td><td>—</td><td>24–26 AWG stranded wire in red, black and yellow; heat-shrink; solder; flux; Kapton tape</td><td>~£8 <span class="tag">est.</span></td><td>Kapton tape protects the FPC.</td></tr>
+    <tr><td>—</td><td>Finishing</td><td>—</td><td>Hardwax oil for the walnut and ply edges; felt or cork pads under the plinth</td><td>~£8 <span class="tag">est.</span></td><td></td></tr>
+  </table>
+  <p class="small" style="margin-top:3mm"><b>Indicative total:</b> roughly £195–265 including the kit, shipping and import VAT. Only the items marked "checked" were price-checked (5–6 Dec 2026). The rest are estimates.</p>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 10 EQUIPMENT + BUILD -->
+<section class="page">
+  <div class="hdr"><span class="sec">10 · Equipment and build order</span><span class="pg">17</span></div>
+  <div class="cols">
+    <div style="flex:1">
+      <h2>Equipment</h2>
+      <h3>Electronics</h3>
+      <ul>
+        <li>Temperature-controlled soldering iron with a fine tip</li>
+        <li><b>Multimeter</b>, essential for finding the KEY pads and checking 5 V polarity</li>
+        <li>Wire strippers, flush cutters, helping hands</li>
+        <li>Heat gun or lighter for heat-shrink</li>
+        <li>Laptop with a USB-C cable, and the Arduino IDE or PlatformIO (ESP32-S3 support)</li>
+      </ul>
+      <h3>Woodwork</h3>
+      <ul>
+        <li>Router with a straight bit and a template guide or bearing bit (through-cuts in the core); a jigsaw or scroll saw works for the big bays</li>
+        <li>Saw, or have the ply cut to size</li>
+        <li>Drill with brad-point bits for the button holes in the edge; a 6 mm straight bit and a sharp chisel to cut the rocker rebate and square its hole; a Forstner bit to thin the edge wall from inside; a countersink</li>
+        <li>Clamps (for gluing the stack), sanding block, 120–320 grit paper, a square</li>
+      </ul>
+      <h3>Accounts</h3>
+      <ul><li>Spotify Premium on the account that owns the developer app</li><li>Spotify developer app in Development Mode</li></ul>
+    </div>
+    <div style="flex:1">
+      <h2>Build order</h2>
+      <ol style="padding-left:5mm;margin:0">
+        <li><b>Bench test first.</b> Plug in the EE02 and panel, build and flash firmware v1.0.0 (see FLASHING-GUIDE.md), and draw a cover. Read the boot log to confirm KEY1 = GPIO2 and KEY2 = GPIO3, and find their pads with the multimeter.</li>
+        <li><b>Spotify.</b> Create the app, join the frame to Wi-Fi (hold WI-FI SETUP), then sign in once at nowplaying.local. Confirm the board shows what's playing.</li>
+        <li><b>Power test.</b> Leave the board polling on your power bank for 24 h, then plug a charger into the bank while it runs. Check it neither switches off nor resets.</li>
+        <li><b>Ply stack.</b> Cut the front skin and core. Rout the core bays and channels, cut the FPC slot in the front skin, then drill the edge holes and thin the wall behind them. Dry-fit everything, then glue the front skin to the core.</li>
+        <li><b>Edge controls.</b> Mount SW1 to SW3 and the J1 extension in the right edge.</li>
+        <li><b>Wire up</b> as in the schematic: J1 to the bank input, bank output through SW1 to the board, then SW2 and SW3 to the KEY pads. Heat-shrink everything and test before closing up.</li>
+        <li><b>Bond the panel</b> with tape strips. Feed the FPC through the slot with Kapton tape where it bends. Never crease the ribbon.</li>
+        <li><b>Plinth.</b> Cut the 12° groove and oil it. Add felt pads.</li>
+        <li><b>Finish.</b> Oil the ply, seat the bank and board on their pads, turn the brass catches, glue the wires into their channels, flip the switch and enjoy.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+<!-- 11 ASSUMPTIONS -->
+<section class="page">
+  <div class="hdr"><span class="sec">11 · Assumptions, risks and open items</span><span class="pg">18</span></div>
+  <div class="cols">
+    <div style="flex:1">
+      <h2>Assumptions</h2>
+      <ul>
+        <li>The panel and board are as listed by Seeed: 1600 × 1200 panel, 284.7 × 208.8 mm outline, USB-C 5 V input, on-board KEY1 (refresh) and KEY2.</li>
+        <li>KEY1 = GPIO2 and KEY2 = GPIO3 (KEY3 = GPIO5), active-low to ground, from FrameOS's and an ESPHome package's reading of Seeed's schematic. To be checked on the bench.</li>
+        <li>Spotify's currently-playing endpoint and release date stay available in Development Mode for one user.</li>
+        <li>Wi-Fi in the kitchen reaches the frame. The ESP32-S3 has a small on-board antenna, and the ply won't block it.</li>
+        <li>Weight, power use and prices marked "est." are estimates, not measurements.</li>
+        <li>Firmware v1.0.0 is written but untested on hardware. Expect a small fix or two on the first build.</li>
+        <li>Personal, non-commercial use of album art on your own display.</li>
+      </ul>
+      <h2 style="margin-top:6mm">Accepted trade-offs</h2>
+      <ul>
+        <li>Remasters and compilations take their reissue year's decade theme.</li>
+        <li>Spectra 6 can't show strong cyans or blues; these go grey-violet. Up close the dither grain is visible (see the close-up page).</li>
+        <li>Each refresh takes 12–19 s with a visible flash; changes only happen when the album does.</li>
+        <li>The panel's "white" is a light grey, so it reads as warm paper, not bright white.</li>
+      </ul>
+      <p class="small muted" style="margin-top:6mm">Sources: Seeed Studio product and wiki pages for the XIAO ePaper DIY Kit EE02 (checked 5 Dec 2026); RS Components 320-001 and Bulgin's 8600-series rocker datasheet; Seeed and DigiKey listings for the panel price sweep (6 Dec 2026); Spotify Web API changelog, February 2026 (developer.spotify.com/documentation/web-api/references/changes/february-2026); E Ink Spectra 6 panel data.</p>
+    </div>
+    <div style="flex:1">
+      <h2>Risks and checks</h2>
+      <table>
+        <tr><th>Risk</th><th>Mitigation</th></tr>
+        <tr><td>Power bank switches off at low draw, or resets when the charger is plugged in</td><td>Buy one with always-on mode and pass-through charging, and run the 24 h test before routing.</td></tr>
+        <tr><td>Cracking the bare glass edges</td><td>The front skin supports the panel to within 3 mm of its edge. Handle it by the body.</td></tr>
+        <tr><td>FPC ribbon damage</td><td>Gentle bend radius, Kapton tape, no sharp edge on the slot.</td></tr>
+        <tr><td>Wrong KEY pad or ground side</td><td>Check with a multimeter before soldering, and test the buttons before bonding the panel.</td></tr>
+        <tr><td>Rocker clips don't grip, or the buttons' bushings don't reach</td><td>The rocker's snap-in clips need a 0.75–3 mm wall and a square-cornered hole; thin to about 2.5 mm and test the fit in offcut first. If it is loose in ply, a bead of epoxy from inside holds it. Thin the wall to about 3 mm behind each button.</td></tr>
+        <tr><td>Exposed electronics on the open back</td><td>Keep everything below the core's back face. Don't lean the back against anything wet or metal.</td></tr>
+        <tr><td>Switching off mid-refresh</td><td>Harmless; the next refresh clears it.</td></tr>
+        <tr><td>Spotify policy changes</td><td>Keep the app in Development Mode for your own account. Check the changelog if it stops working.</td></tr>
+      </table>
+      <h2 style="margin-top:6mm">Open items</h2>
+      <ul>
+        <li>Walnut or travertine for the plinth.</li>
+        <li>Exact push-button model and colours.</li>
+        <li>Which edge the panel's ribbon exits from (sets the slot position).</li>
+        <li>Which power bank (sets the bay size).</li>
+        <li><b>Wall mount:</b> still to be designed (for example a hidden keyhole slot or French cleat routed into the core).</li>
+        <li>Bench check of the button GPIOs (2 and 3), and the first build of the firmware (and the colour-blend patch) on the board.</li>
+        <li>Retune the colour-blend thresholds on real Spotify artwork.</li>
+              </ul>
+      
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing · design file · Rev D</span><span>6 Dec 2026</span></div>
+</section>
+
+</body></html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Now Playing — brochure</title>
+<style>
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff}
+body{font-family:"Liberation Sans","DejaVu Sans",sans-serif;color:#1d1b18;font-size:10pt;line-height:1.48}
+.page{width:297mm;height:210mm;padding:13mm 15mm 12mm;position:relative;overflow:hidden;page-break-after:always;background:#faf8f4}
+.page:last-child{page-break-after:auto}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:0.6pt solid #1d1b18;padding-bottom:2.2mm;margin-bottom:7mm}
+.sec{font-size:8pt;letter-spacing:.22em;text-transform:uppercase;color:#6b645a}
+.pg{font-size:8pt;color:#6b645a;letter-spacing:.1em}
+h1{font-size:46pt;line-height:1.02;margin:0 0 5mm;font-weight:700;letter-spacing:-.01em}
+h2{font-size:24pt;line-height:1.1;margin:0 0 6mm;font-weight:700;letter-spacing:-.005em}
+h3{font-size:11pt;margin:0 0 1.6mm;font-weight:700}
+p{margin:0 0 3.5mm}
+.serif{font-family:"Liberation Serif","DejaVu Serif",serif;font-style:italic}
+.lede{font-family:"Liberation Serif","DejaVu Serif",serif;font-style:italic;font-size:13pt;line-height:1.5;color:#3d3830}
+.muted{color:#6b645a}
+.small{font-size:8pt}
+.cap{font-size:7.8pt;color:#6b645a;margin-top:1.8mm;line-height:1.4}
+img{display:block}
+.foot{position:absolute;left:15mm;right:15mm;bottom:6mm;font-size:7pt;color:#9a9286;display:flex;justify-content:space-between}
+.cols{display:flex;gap:10mm}
+.num{font-size:8pt;font-weight:700;color:#b9412f;letter-spacing:.12em;margin-bottom:1.5mm}
+.kv{display:grid;grid-template-columns:28mm 1fr;gap:1.6mm 4mm;font-size:9.2pt}
+.kv div:nth-child(odd){color:#6b645a}
+.box{background:#fff;border:0.5pt solid #d8d1c5;border-radius:2mm;padding:4.5mm 5mm}
+.panel{width:100%;border-radius:.6mm;box-shadow:0 .6mm 1.6mm rgba(0,0,0,.18)}
+.ctl{display:flex;gap:4mm;align-items:flex-start;margin-bottom:5mm}
+.dot{flex:0 0 9mm;height:9mm;border-radius:50%;border:0.6pt solid #b8b0a3;display:flex;align-items:center;justify-content:center;font-size:7pt;font-weight:700;color:#fff}
+</style></head><body>
+
+<!-- 1 COVER -->
+<section class="page" style="padding:0;display:flex;background:#efebe4">
+  <div style="width:112mm;padding:18mm 0 14mm 16mm;display:flex;flex-direction:column">
+    <div class="sec" style="margin-bottom:24mm">Product brochure</div>
+    <div class="sec" style="letter-spacing:.3em;margin-bottom:5mm">For the kitchen, the shelf, the wall</div>
+    <h1>Now<br>Playing</h1>
+    <p class="lede" style="font-size:15pt;margin:0 0 10mm;padding-right:8mm">A screen-printed record sleeve that changes with whatever is on the speakers.</p>
+    <p style="padding-right:10mm;font-size:10.5pt">Paper-matte colour e-ink in a birch-ply body. No glow, no logos, no cables in sight. Put on an album and, a few seconds later, its cover is on the wall.</p>
+    <div style="margin-top:auto" class="small muted">Product brochure · December 2026 · Images are illustrative renders, not photographs</div>
+  </div>
+  <div style="flex:1;position:relative">
+    <img src="../mockups/house/9c-kitchen-wall-currents.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 40%">
+  </div>
+</section>
+
+<!-- 2 IDEA -->
+<section class="page">
+  <div class="hdr"><span class="sec">The idea</span><span class="pg">2</span></div>
+  <div class="cols" style="gap:12mm">
+    <div style="flex:0.9;padding-top:4mm">
+      <h2>Art that changes with the music in your house</h2>
+      <p class="lede" style="margin-bottom:6mm">Most pictures are chosen once and then stop being seen. Now Playing keeps changing, and every change comes from your own life: the album on while you cook, the record a friend puts on, the one from the summer you were twenty.</p>
+      <p>Whatever is playing becomes a print on the shelf, framed in the colours of its own sleeve and set in the typography of its decade. It is made from six inks on paper-like e-ink, so it looks printed rather than lit, and it stays put after the music stops.</p>
+      <p>It is a piece of furniture first and a gadget second. Birch ply, a matte face and nothing that blinks. It should earn its place even when it is switched off, and start a conversation when someone asks what's playing.</p>
+    </div>
+    <div style="flex:1.1;padding-top:4mm">
+      <img src="../mockups/house/9a-leaning-on-books-ziggy.jpg" style="width:100%;height:150mm;object-fit:cover;object-position:40% 50%;border-radius:1.5mm">
+      <div class="cap">Leaning against a stack of books: David Bowie, <i>Ziggy Stardust</i>, in the 1970s style.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing</span><span>Illustrative render</span></div>
+</section>
+
+<!-- 3 IN THE HOUSE (full bleed) -->
+<section class="page" style="padding:0">
+  <img src="../mockups/house/9b-coffee-table-stone-roses.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%">
+  <div style="position:absolute;left:15mm;bottom:13mm;width:92mm;background:rgba(250,248,244,.94);padding:6mm 7mm;border-radius:1.5mm">
+    <div class="sec" style="margin-bottom:2.5mm">In the house · 3</div>
+    <h3 style="font-size:14pt;margin-bottom:2mm">Light enough to move</h3>
+    <p style="margin:0;font-size:9.4pt">About the weight of a tablet in a case, with the battery inside. Lean it on a shelf, lay it on a table, or hang it on the kitchen wall, then move it when the room changes.</p>
+  </div>
+</section>
+
+<!-- 4 HOW IT WORKS -->
+<section class="page">
+  <div class="hdr"><span class="sec">How it works</span><span class="pg">4</span></div>
+  <h2 style="margin-bottom:8mm">Press play. That's it.</h2>
+  <div class="cols" style="gap:8mm">
+    <div style="flex:1">
+      <div class="num">01</div><h3>Play something on Spotify</h3>
+      <p>From your phone, laptop or speaker, on your own account. Now Playing doesn't need to be near the music; it just needs your Wi-Fi.</p>
+    </div>
+    <div style="flex:1">
+      <div class="num">02</div><h3>It notices</h3>
+      <p>It checks in with Spotify every few seconds while music is playing, and times its next look for the end of the track, so a new song shows up promptly.</p>
+    </div>
+    <div style="flex:1">
+      <div class="num">03</div><h3>The cover is printed</h3>
+      <p>The sleeve is redrawn in six inks, with a coloured band above and below. The screen takes around 15 seconds to change; it washes through colours as it does, then settles.</p>
+    </div>
+    <div style="flex:1">
+      <div class="num">04</div><h3>It stays</h3>
+      <p>E-ink holds its picture with no power. Pause, leave the house or switch it off, and the last album stays on the shelf until the next one plays.</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:6mm;margin-top:14mm;align-items:flex-end">
+    <div style="flex:1"><img class="panel" src="../firmware/now-playing-firmware/docs/previews/kind-of-blue.png"></div>
+    <div style="flex:1"><img class="panel" src="../firmware/now-playing-firmware/docs/previews/rumours.png"></div>
+    <div style="flex:1"><img class="panel" src="../firmware/now-playing-firmware/docs/previews/thriller.png"></div>
+    <div style="flex:1"><img class="panel" src="../firmware/now-playing-firmware/docs/previews/stone-roses.png"></div>
+    <div style="flex:1"><img class="panel" src="../firmware/now-playing-firmware/docs/previews/in-rainbows.png"></div>
+  </div>
+  <div class="cap">An evening's listening, 1959 to 2007. Simulated six-colour panel; album art © the respective rights holders, private mockup.</div>
+  <div class="foot"><span>Now Playing</span><span>Times are typical, not guaranteed</span></div>
+</section>
+
+<!-- 5 EVERY ALBUM ITS OWN FRAME -->
+<section class="page">
+  <div class="hdr"><span class="sec">The look</span><span class="pg">5</span></div>
+  <div class="cols" style="gap:11mm;align-items:center;height:160mm">
+    <div style="flex:0.5">
+      <h2>Every album gets its own frame</h2>
+      <h3>Colour from the sleeve</h3>
+      <p>The bands above and below the cover take the sleeve's own main colour. A green record gets green, a black one gets black. The frame is never the same twice.</p>
+      <h3 style="margin-top:5mm">Typography from its decade</h3>
+      <p>The artist and title are set in the type of the year the album came out: bold sixties capitals, seventies italic serif with rainbow stripes, eighties bold italic, nineties typewriter mono, and quiet spaced capitals from 2010 on.</p>
+      <p class="small muted" style="margin-top:5mm">Remasters and compilations can take the year of the reissue rather than the original. We think that's part of the charm.</p>
+    </div>
+    <div style="flex:1">
+      <img src="../mockups/8-led-zeppelin-ziggy-stardust.jpg" style="width:100%;border-radius:1mm">
+      <div class="cap">Led Zeppelin, 1969, and David Bowie, 1972: same device, two decades. Album art © the respective rights holders, private mockup.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing</span><span>Simulated panel</span></div>
+</section>
+
+<!-- 6 COLOUR SETTINGS + SIX INKS -->
+<section class="page">
+  <div class="hdr"><span class="sec">The look, continued</span><span class="pg">6</span></div>
+  <div class="cols" style="gap:10mm">
+    <div style="flex:1.35">
+      <h2 style="font-size:19pt;margin-bottom:4mm">Two colour settings</h2>
+      <p style="margin-bottom:3mm"><b>Classic</b> keeps each decade's signature colours. <b>Colour blend</b> keeps the decade's type and layout but cuts every band, rule and stripe from the cover's own inks, so the frame feels part of the sleeve.</p>
+      <img src="colour-blend/contact-crop.jpg" style="width:100%;border-radius:1mm">
+      <div class="cap">Top row Classic, bottom row Colour blend, ten albums in their own decades.</div>
+      <img src="../mockups/10-colour-blend/10e-one-cover-four-eras.jpg" style="width:78%;margin-top:3mm;border-radius:1mm">
+      <div class="cap">One cover, four decades, in Colour blend. Album art © the respective rights holders, private mockup.</div>
+    </div>
+    <div style="flex:0.65">
+      <h2 style="font-size:19pt;margin-bottom:4mm">Six inks, like a screen print</h2>
+      <p>The panel prints in black, white, red, yellow, green and blue, with nothing in between. Shades are made by mixing tiny dots, about six per millimetre, the way a screen print or a newspaper photo does.</p>
+      <div style="display:flex;gap:3mm;margin:4mm 0 1mm">
+        <div style="flex:1"><img src="dithering/d2-orig.png" style="width:100%;border-radius:1mm"></div>
+        <div style="flex:1"><img src="dithering/d3-dith.png" style="width:100%;border-radius:1mm;image-rendering:pixelated"></div>
+      </div>
+      <div class="cap">The original artwork, and the same patch as the panel prints it.</div>
+      <p style="margin-top:4mm">At arm's length the eye blends the dots back into tones. Up close you can see the grain, and that is part of the look. Very bright blues soften to a dusky violet.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing</span><span>Simulated panel</span></div>
+</section>
+
+<!-- 7 LIVING WITH IT -->
+<section class="page">
+  <div class="hdr"><span class="sec">Living with it</span><span class="pg">7</span></div>
+  <div class="cols" style="gap:11mm">
+    <div style="flex:0.55">
+      <img src="brochure/side-edge.jpg" style="width:100%;border-radius:1.5mm">
+      <div class="cap">Everything is on the right-hand edge, flush with the ply: the rocker switch, Check now (red), Wi-Fi setup (cream), and the charging port below.</div>
+    </div>
+    <div style="flex:1">
+      <h2 style="margin-bottom:5mm">Three controls, one port</h2>
+      <div class="ctl"><div class="dot" style="background:#1d1b18;border-radius:1.2mm">I/O</div><div><h3>On/off rocker</h3>A firm, satisfying click. Switched off, the last cover stays on the screen, so it doubles as "hold this one".</div></div>
+      <div class="ctl"><div class="dot" style="background:#b9412f"></div><div><h3>Check now</h3>Press to ask Spotify straight away, rather than waiting for the next look.</div></div>
+      <div class="ctl"><div class="dot" style="background:#ece4d2"></div><div><h3>Wi-Fi setup</h3>Hold for three seconds to put it on your Wi-Fi, or to move it to a new network.</div></div>
+      <div class="ctl"><div class="dot" style="background:#fff;color:#6b645a">C</div><div><h3>USB-C charging</h3>A rechargeable battery sits inside the body. Top it up from any USB-C phone charger, or leave it plugged in on the kitchen wall and forget about it.</div></div>
+      <div class="box" style="margin-top:2mm">
+        <div class="cols" style="gap:8mm">
+          <div style="flex:1"><h3>Battery life</h3><p style="margin:0">Around two to three weeks between charges with a few hours of music a day. It rests when nothing is playing and sleeps through the night.</p></div>
+          <div style="flex:1"><h3>Setting up</h3><p style="margin:0">Hold Wi-Fi setup, join the <i>NowPlaying-Setup</i> network on your phone and pick your Wi-Fi. Then sign in to Spotify once. That's all.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Now Playing</span><span>Battery life is an estimate from the design, not yet measured</span></div>
+</section>
+
+<!-- 8 AT A GLANCE -->
+<section class="page" style="padding:0;display:flex;background:#efebe4">
+  <div style="flex:1;position:relative;background:#e6e1d8">
+    <img class="panel" src="../firmware/now-playing-firmware/docs/previews/currents.png" style="position:absolute;left:50%;top:50%;width:auto;height:160mm;transform:translate(-50%,-50%);box-shadow:0 1.5mm 5mm rgba(0,0,0,.22)">
+  </div>
+  <div style="width:130mm;padding:16mm 16mm 14mm 14mm;display:flex;flex-direction:column">
+    <div class="sec" style="margin-bottom:10mm">At a glance · 8</div>
+    <h2>Now Playing</h2>
+    <div class="kv">
+      <div>Picture</div><div>13.3" six-colour e-ink, paper-matte, no backlight, no glare</div>
+      <div>Art</div><div>The cover, full width, square like a record sleeve, with bands in its own colours</div>
+      <div>Styles</div><div>A typographic style for each decade, picked automatically; Classic or Colour blend colours</div>
+      <div>Body</div><div>Layered birch ply, about 20 × 28 cm and just over 2 cm deep, open back</div>
+      <div>Weight</div><div>About 0.7 kg</div>
+      <div>Placing</div><div>Lean on a shelf, lie flat or hang on the wall</div>
+      <div>Controls</div><div>On/off rocker, Check now, Wi-Fi setup</div>
+      <div>Power</div><div>Built-in rechargeable battery, USB-C charging, can stay plugged in</div>
+      <div>Battery</div><div>Around two to three weeks of typical use (est.)</div>
+      <div>Music</div><div>Spotify, on any device signed in to your account, over home Wi-Fi</div>
+    </div>
+    <p class="lede" style="margin-top:auto;font-size:12pt">A picture you never have to choose.</p>
+    <div class="small muted">Images are illustrative renders and simulated panels. Album art © the respective rights holders, shown in a private mockup only.</div>
+  </div>
+</section>
+
+</body></html>

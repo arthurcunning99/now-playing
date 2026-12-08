@@ -1,0 +1,5 @@
+build/
+*.bin
+test/host_test
+test/*.raw
+test/*.ppm

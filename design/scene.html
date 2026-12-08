@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1600px;height:1100px;overflow:hidden;background:#e9e4dc;}
+#stage{position:absolute;inset:0;perspective:2600px;perspective-origin:50% 38%;}
+#world{position:absolute;left:800px;top:700px;transform-style:preserve-3d;}
+.g{position:absolute;left:0;top:0;transform-style:preserve-3d;}
+.f{position:absolute;backface-visibility:hidden;box-sizing:border-box;}
+</style></head>
+<body>
+<div id="stage"><div id="world"></div></div>
+<script>
+const P=new URLSearchParams(location.search);
+const view=P.get('v')||'front';
+const face=P.get('img')||'face-roses.jpg';
+const W=document.getElementById('world');
+const S=2; // px per mm
+function shade(base,k){return base.replace(/L/g,k);}
+// make a box: w (x), h (y), d (z) in px; faces: css background per face
+function box(parent,w,h,d,x,y,z,faces,extra){
+  const g=document.createElement('div');g.className='g';
+  g.style.transform=`translate3d(${x}px,${y}px,${z}px)`+(extra||'');
+  const defs={
+    front:[w,h,`translateZ(${d/2}px)`],
+    back:[w,h,`rotateY(180deg) translateZ(${d/2}px)`],
+    right:[d,h,`rotateY(90deg) translateZ(${w/2}px)`],
+    left:[d,h,`rotateY(-90deg) translateZ(${w/2}px)`],
+    top:[w,d,`rotateX(90deg) translateZ(${h/2}px)`],
+    bottom:[w,d,`rotateX(-90deg) translateZ(${h/2}px)`]};
+  for(const k in defs){
+    if(faces[k]===undefined) continue;
+    const [fw,fh,t]=defs[k];const e=document.createElement('div');e.className='f';
+    e.style.width=fw+'px';e.style.height=fh+'px';e.style.left=(-fw/2)+'px';e.style.top=(-fh/2)+'px';
+    e.style.transform=t;
+    if(typeof faces[k]==='string') e.style.background=faces[k]; else Object.assign(e.style,faces[k]);
+    g.appendChild(e);
+  }
+  parent.appendChild(g);return g;
+}
+function plane(parent,w,h,css,transform){
+  const e=document.createElement('div');e.className='f';e.style.backfaceVisibility='visible';
+  e.style.width=w+'px';e.style.height=h+'px';e.style.left=(-w/2)+'px';e.style.top=(-h/2)+'px';
+  e.style.transform=transform;e.style.background=css;parent.appendChild(e);return e;
+}
+// materials
+const walnut=(l)=>`repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 2px, rgba(0,0,0,0) 2px 9px, rgba(255,255,255,.04) 9px 11px, rgba(0,0,0,0) 11px 23px), linear-gradient(90deg, hsl(22,32%,${l}%), hsl(20,35%,${l-4}%) 40%, hsl(24,30%,${l+2}%) 70%, hsl(21,33%,${l-3}%))`;
+const walnutEnd=(l)=>`repeating-radial-gradient(circle at 30% 160%, hsl(22,30%,${l}%) 0 3px, hsl(20,34%,${l-5}%) 3px 6px)`;
+const plyEdge=(l)=>`repeating-linear-gradient(0deg, hsl(38,40%,${l}%) 0 2.6px, hsl(35,30%,${l-12}%) 2.6px 3.4px)`;
+const plyEdgeV=(l)=>`repeating-linear-gradient(90deg, hsl(38,40%,${l}%) 0 2.6px, hsl(35,30%,${l-12}%) 2.6px 3.4px)`;
+const birch=(l)=>`repeating-linear-gradient(8deg, rgba(120,90,50,.05) 0 3px, rgba(0,0,0,0) 3px 14px), linear-gradient(160deg,hsl(38,42%,${l+3}%),hsl(36,38%,${l-3}%))`;
+
+// room
+plane(W,3600,2600,'radial-gradient(ellipse at 50% 40%, #efece6, #d9d3c9 70%)','translate3d(0,0,0) rotateX(90deg)'); // shelf/counter top
+plane(W,3600,1800,'linear-gradient(180deg,#e7e2da,#ddd7cd)', view==='back'?'translate3d(0,-900px,620px) rotateY(180deg)':'translate3d(0,-900px,-520px)');
+// soft shadow
+plane(W,760,300,'radial-gradient(ellipse at 50% 50%, rgba(40,30,20,.45), rgba(40,30,20,0) 66%)','translate3d(0,-0.5px,-30px) rotateX(90deg)');
+
+// plinth: 260 x 40 x 70 mm
+const pw=260*S, ph=40*S, pd=70*S;
+const pl=box(W,pw,ph,pd,0,-ph/2,0,{
+  front:walnut(30), back:walnut(26), top:walnut(40), right:walnutEnd(24), left:walnutEnd(28), bottom:'#222'});
+// groove on top (dark strip)
+plane(W,pw-4,14*S/1,'linear-gradient(180deg,#1a120c,#3b281b)','translate3d(0,-'+(ph+0.6)+'px,-6px) rotateX(90deg)');
+
+// panel group: pivot at groove
+const lean=12;
+const piv=document.createElement('div');piv.className='g';
+piv.style.transform=`translate3d(0,${-ph-1}px,-6px) rotateX(${lean}deg)`;W.appendChild(piv);
+const bw=209*S, bh=285*S, gt=1*S, ply=12*S;
+// glass panel (thin) front at z=0
+box(piv,bw,bh,gt,0,-bh/2,-gt/2,{
+  front:{background:`url(${face}) center/100% 100% no-repeat`,boxShadow:'inset 0 0 0 1px rgba(0,0,0,.12)'},
+  top:'#bfc3c4',right:'#aeb2b3',left:'#c7cacb',back:'#999',bottom:'#999'});
+// overlay a subtle matte sheen
+plane(piv,bw,bh,'linear-gradient(125deg, rgba(255,255,255,.10), rgba(255,255,255,0) 45%, rgba(0,0,0,.05))','translate3d(0,'+(-bh/2)+'px,0.6px)');
+
+// ---- three-layer ply body ----
+const explode = P.get('x') ? 30*S : 0;
+const fsk=3*S, core=18*S, bsk=3*S;
+const fw=203*S, fh=279*S;           // front skin: 3 mm inset from panel
+const cw=189*S, ch=265*S;           // core + back skin: 10 mm inset
+let z0=-gt;                          // back of glass
+box(piv,fw,fh,fsk,0,-bh/2,z0-fsk/2,{back:birch(66),top:plyEdgeV(74),right:plyEdge(62),left:plyEdge(70),bottom:plyEdgeV(56)});
+z0-=fsk;
+const coreZ=z0-core/2;
+box(piv,cw,ch,core,0,-bh/2,coreZ,{back:birch(64),top:plyEdgeV(72),right:plyEdge(60),left:plyEdge(68),bottom:plyEdgeV(54)});
+z0-=core;
+const coreBack=z0;
+// cavities visible on the core's back face (only matter when exploded)
+function cav(w,h,x,y,css){ plane(piv,w*S,h*S,css,`translate3d(${x*S}px,${-bh/2+y*S}px,${coreBack-0.6}px) rotateY(180deg)`); }
+cav(110,74,-10,80,'linear-gradient(135deg,#6e5636,#8a6c44)');      // power bank bay (bottom)
+cav(104,68,-10,80,'linear-gradient(160deg,#4a4a4a,#2c2c2c)');      // power bank
+cav(96,66,-10,-15,'linear-gradient(135deg,#6e5636,#8a6c44)');      // controller bay
+cav(84,54,-10,-15,'linear-gradient(135deg,#1f5c3a,#2f7a4e)');      // EE02
+cav(30,90,72,-75,'linear-gradient(135deg,#6e5636,#8a6c44)');       // switch bay (right edge, top)
+cav(8,95,20,30,'linear-gradient(135deg,#6e5636,#8a6c44)');         // wire channel
+// back skin (removable)
+if(!P.get('open')){
+box(piv,cw,ch,bsk,explode?-140*S:0,-bh/2,z0-bsk/2-explode,{back:birch(70),front:birch(60),top:plyEdgeV(74),right:plyEdge(62),left:plyEdge(70),bottom:plyEdgeV(56)});
+// brass screws in back skin corners
+for(const [sx,sy] of [[-84,-122],[84,-122],[-84,122],[84,122]]) plane(piv,5*S,5*S,'radial-gradient(circle,#e7c66a,#9c7a2a 70%)',`translate3d(${sx*S+(explode?-140*S:0)}px,${-bh/2+sy*S}px,${z0-bsk-explode-0.6}px) rotateY(180deg)`).style.borderRadius='50%';
+}
+// brass turn-buttons retaining bank and board (open back)
+if(P.get('open')) for(const [tx,ty] of [[-64,80],[44,80],[-57,-15],[37,-15]]) plane(piv,10*S,4*S,'linear-gradient(180deg,#f0d27a,#a5822f)',`translate3d(${tx*S}px,${-bh/2+ty*S}px,${coreBack-1.2}px) rotateY(180deg) rotateZ(${tx>0?30:-30}deg)`);
+// side controls on the RIGHT edge (+x) of the core
+const chrome=(a)=>`linear-gradient(${a}deg,#f4f4f4,#9a9a9a 45%,#e6e6e6 60%,#7d7d7d)`;
+const ex=cw/2;
+function side(len,sz,y,faces){ return box(piv,len*S,sz*S,sz*S, ex+len*S/2, -bh/2+y*S, coreZ, faces); }
+// ON/OFF: Arcolectric 8600-series curved rocker, bezel rebated into the edge so only ~1.5 mm stands proud
+const blkF=(a)=>`linear-gradient(${a}deg,#3a3836,#141312 55%,#262422)`;
+box(piv,1.5*S,21*S,15*S, ex+0.75*S, -bh/2-100*S, coreZ, {right:'linear-gradient(90deg,#2b2a28,#1a1918)',top:blkF(90),bottom:'#111',front:blkF(0),back:'#151515'});
+// rocker paddle: ON end proud (top), OFF end pressed in; white "I" on the ON half
+const rk=box(piv,3.6*S,18*S,11*S, ex+1.5*S+1.4*S, -bh/2-100*S, coreZ, {
+  right:{background:'linear-gradient(90deg,rgba(0,0,0,0) 44%,#e9e4da 44% 56%,rgba(0,0,0,0) 56%) 50% 18%/100% 24% no-repeat, linear-gradient(180deg,#3c3a37,#1b1a19 60%,#0f0f0e)'},
+  top:blkF(90),bottom:'#0c0c0c',front:blkF(0),back:'#131313'}, ' rotateZ(9deg)');
+// two 12 mm buttons
+for(const [y,c] of [[-72,'#b33a2e'],[-50,'#d8d2c4']]){
+  side(2.5,13,y,{right:chrome(130),top:chrome(90),bottom:'#777',front:chrome(0),back:'#888'});
+  box(piv,4*S,9*S,9*S, ex+2.5*S+2*S, -bh/2+y*S, coreZ, {right:`radial-gradient(circle at 40% 35%, #fff8, ${c} 60%)`,top:c,bottom:c,front:c,back:c});
+}
+// USB-C sockets on bottom edge of core: J1 (power in) + power-bank charge port
+for(const y of [105]) box(piv,1*S,4*S,10*S, ex+0.5*S, -bh/2+y*S, coreZ, {right:'#151515',top:'#222',bottom:'#222',front:'#222',back:'#222'});
+
+// camera
+const cam={front:'rotateX(-14deg) rotateY(-26deg)', back:'rotateX(-16deg) rotateY(205deg)', side:'rotateX(-8deg) rotateY(-62deg)'}[view];
+const zoom={front:620,back:480,side:560}[view];W.style.transform=`translate3d(0,${view==="front"?110:(view==='back'?230:150)}px,${zoom}px) ${cam}`;
+</script>
+</body></html>

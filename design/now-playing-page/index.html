@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Now Playing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,700&family=Archivo:wght@400;600;800&family=Oswald:wght@600;700&family=Righteous&family=Bungee&family=Special+Elite&family=Archivo+Black&family=Josefin+Sans:wght@600&family=Anton&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a record-shop sleeve for a one-off object, proud and a bit cheeky
+   IDEA the back of a 1970s gatefold LP: sunset stripes, groovy title, tracklist, credits, liner notes
+   PICTURE the live e-ink panel you can re-skin by album and decade, plus a spinning CAD model of the frame
+   COLOUR oatmeal ground, chocolate ink, sunset rust / orange / mustard, avocado as the quiet support
+   TYPE Shrikhand display + Fraunces text, Archivo for small working labels
+   LAYOUT laptop: title and stripes across the top, booth below (panel | controls | CAD); phone: title, panel, controls, CAD */
+:root{color-scheme:light dark;--bg:light-dark(#efe0bf,#22140c);--ink:light-dark(#2b170d,#f2e3c3);--soft:light-dark(#6b4a33,#c9ad86);--card:light-dark(#f7ecd2,#2f1d12);--line:light-dark(#d4bd92,#4b3020);--choc:#2b170d;--rust:#a8401a;--orange:#e0621e;--must:#e6a91f;--avo:#76803a;--cream:#f2e3c3}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fraunces,Georgia,serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.4vw,48px);color:var(--rust)}
+:root[data-theme=dark] h2{color:var(--must)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:var(--must)}}
+h3{font:800 17px/1.3 Archivo,sans-serif;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lab{font:600 13px/1.3 Archivo,sans-serif;color:var(--soft)}
+/* hero */
+.hero{background:var(--choc);color:var(--cream);position:relative;overflow:hidden;padding-bottom:0}
+.stripes{position:absolute;right:-8vw;top:-40px;width:min(760px,80vw);height:460px;pointer-events:none}
+.hero h1{font-size:clamp(56px,10vw,128px);color:var(--must);position:relative;text-shadow:4px 4px 0 var(--rust),8px 8px 0 var(--orange)}
+.hero .sub{font-style:italic;font-size:clamp(19px,2.2vw,24px);max-width:34ch;margin:14px 0 0;position:relative;color:var(--cream)}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;position:relative;font:600 14px Archivo,sans-serif;color:#d9c39a}
+.hero .meta b{color:var(--cream)}
+nav{position:sticky;top:0;z-index:5;background:var(--rust);display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);font:800 14px Archivo,sans-serif}
+nav a{color:var(--cream);text-decoration:none;flex:none;padding:6px 0}
+nav a:hover,nav a:focus-visible{color:var(--must)}
+/* booth */
+.booth{background:var(--choc);color:var(--cream);padding-top:28px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.panelwrap{background:#9da09f;padding:10px 7px;border-radius:3px;box-shadow:0 0 0 1px #0004,14px 18px 0 #0003;max-width:440px;margin:0 auto;position:relative}
+#pane{width:100%;height:auto;aspect-ratio:3/4;display:block;background:#a1a4a5}
+.status{font:600 13px Archivo,sans-serif;color:#d9c39a;margin-top:12px;text-align:center;min-height:2.6em}
+.ctl h3{color:var(--must);margin-top:0}
+.crate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sleeve{appearance:none;border:0;padding:0;background:none;cursor:pointer;position:relative;aspect-ratio:1;border-radius:2px;overflow:hidden;outline-offset:3px;transition:transform .15s}
+.sleeve img{width:100%;height:100%;object-fit:cover}
+.sleeve[aria-pressed=true]{outline:3px solid var(--must);transform:translateY(-4px)}
+.sleeve:focus-visible{outline:3px solid var(--orange)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;font:800 14px Archivo,sans-serif;color:var(--cream);background:#ffffff10;border:2px solid #f2e3c355;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--must);border-color:var(--must);color:var(--choc)}
+.chip:focus-visible,.hw:focus-visible,.cadbtn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.nowline{font-style:italic;color:#e8d6b2;margin:10px 0 0;font-size:16px}
+.hwrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.hw{appearance:none;cursor:pointer;min-height:48px;border-radius:10px;border:0;font:800 13px Archivo,sans-serif;padding:0 14px;background:linear-gradient(#f4f4f4,#a9a9a9 55%,#d9d9d9);color:#2b170d;box-shadow:inset 0 -3px 0 #0003,0 3px 0 #0006}
+.hw:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 #0003,0 1px 0 #0006}
+.hw.red{background:radial-gradient(circle at 40% 35%,#e98a7e,#b3372b 60%);color:#fff}
+.hw.creamb{background:radial-gradient(circle at 40% 35%,#fff,#d8d0bd 60%)}
+.toggle{display:flex;align-items:center;gap:10px;font:800 13px Archivo,sans-serif}
+.bat{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#eee,#888 70%);position:relative;border:0;cursor:pointer;box-shadow:0 3px 0 #0006}
+.bat::after{content:"";position:absolute;left:25px;top:4px;width:8px;height:30px;border-radius:5px;background:linear-gradient(90deg,#999,#fff,#aaa);transform-origin:50% 100%;transform:rotate(0deg);transition:transform .15s}
+.bat[aria-pressed=false]::after{transform:translateY(20px) rotate(180deg)}
+.bat:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.booth .lab{color:#cdb58e}
+.toast{font:600 13px Archivo,sans-serif;color:var(--must);min-height:1.4em;margin-top:8px}
+/* CAD */
+.cad{background:#1b2a33;border-radius:6px;position:relative;height:440px;overflow:hidden;touch-action:none;cursor:grab;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:24px 24px}
+.cad:active{cursor:grabbing}
+.cad .vp{position:absolute;inset:0;perspective:1400px}
+.cad .w{position:absolute;left:50%;top:56%;transform-style:preserve-3d}
+.g{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.f{position:absolute;backface-visibility:hidden}
+.cad.wire .f{background:none!important;border:1px solid #7fe0ff;backface-visibility:visible}
+.cad.wire .f canvas{opacity:.18}
+.cadbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cadbtn{appearance:none;min-height:44px;padding:0 14px;border-radius:8px;border:2px solid #f2e3c355;background:none;color:var(--cream);font:800 13px Archivo,sans-serif;cursor:pointer}
+.cadbtn[aria-pressed=true]{background:#7fe0ff;border-color:#7fe0ff;color:#102029}
+.cadlab{position:absolute;left:12px;top:10px;font:600 12px Archivo,sans-serif;color:#7fe0ff;pointer-events:none}
+.cadlab b{display:block;font-size:14px;color:#fff}
+/* tracklist */
+.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;margin-top:22px}
+.trk{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.trk .n{font:800 15px Archivo,sans-serif;color:var(--rust)}
+.trk .t{font-weight:800;font-family:Archivo,sans-serif;font-size:16px}
+.trk .k{font:600 13px Archivo,sans-serif;color:var(--soft);white-space:nowrap}
+.trk p{grid-column:2/4;margin:2px 0 0;font-size:16px}
+/* gallery */
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-top:18px}
+.gal figure{flex:0 0 min(520px,86%);scroll-snap-align:start;margin:0;background:var(--card);border-radius:6px;overflow:hidden}
+.gal figcaption{padding:10px 14px 14px;font-size:15px}
+.galnav{display:flex;gap:8px;margin-top:10px}
+.galnav button{min-height:44px;min-width:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px Archivo,sans-serif;cursor:pointer}
+/* two-col blocks */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:18px}
+.paper{background:#fbf6ea;border-radius:6px;padding:14px;color:#1d1b18;overflow-x:auto}
+.paper svg{width:100%;height:auto;min-width:560px;display:block}
+.schem{overflow-x:auto;margin-top:18px;border-radius:6px}
+.schem svg{display:block;width:100%;min-width:820px;height:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:800 13px Archivo,sans-serif;text-align:left;color:var(--soft);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px dashed var(--line);padding:9px 10px 9px 0;vertical-align:top}
+th.r,td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font:800 11px Archivo,sans-serif;border-radius:4px;padding:1px 6px;background:var(--line);color:var(--ink);white-space:nowrap}
+.tag.ok{background:var(--avo);color:#fff}
+.scroll{overflow-x:auto}
+ol,ul{padding-left:1.2em;margin:0} li{margin:0 0 8px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:18px}
+.timeline{margin-top:16px;background:var(--card);border-radius:6px;padding:16px}
+.tl{position:relative;height:78px}
+.tl .bar{position:absolute;left:0;right:0;top:34px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--rust),var(--orange) 40%,var(--must) 70%,var(--avo))}
+.tl .tick{position:absolute;top:24px;width:3px;height:30px;background:var(--ink);border-radius:2px}
+.tl .tx{position:absolute;top:58px;font:600 12px Archivo,sans-serif;color:var(--soft);transform:translateX(-50%);white-space:nowrap}
+.tl .hd{position:absolute;top:0;font:800 12px Archivo,sans-serif;transform:translateX(-50%);white-space:nowrap}
+footer{background:var(--choc);color:#d9c39a;font:600 14px Archivo,sans-serif}
+footer .stripe{height:28px;background:linear-gradient(var(--rust) 0 25%,var(--orange) 25% 50%,var(--must) 50% 75%,var(--avo) 75%)}
+@media(max-width:1100px){.bgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cadcol{grid-column:1/3}}
+@media(max-width:820px){.side,.two,.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bgrid{grid-template-columns:minmax(0,1fr)}.cadcol{grid-column:auto}.crate{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cad{height:360px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px dashed var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);font:800 12px Archivo,sans-serif;color:var(--soft);text-align:left}.stack td:empty{display:none}}
+.x{}
+@media(max-width:600px){.stripes{opacity:.3}}
+@media(prefers-reduced-motion:reduce){.sleeve{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <svg class="stripes" viewBox="0 0 760 460" aria-hidden="true">
+    <g fill="none" stroke-width="34" stroke-linecap="round">
+      <path d="M60 470 C120 220 330 90 780 70" stroke="#a8401a"/>
+      <path d="M100 480 C160 250 360 128 780 110" stroke="#e0621e"/>
+      <path d="M140 490 C200 280 390 166 780 150" stroke="#e6a91f"/>
+      <path d="M180 500 C240 310 420 204 780 190" stroke="#76803a"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <h1>Now Playing</h1>
+    <p class="sub">A six-colour e-ink print of whatever's spinning on Spotify, leaning on a walnut block in the kitchen.</p>
+    <div class="meta"><span><b>13.3″</b> E Ink Spectra 6</span><span><b>1600 × 1200</b> portrait</span><span><b>Spotify</b> now playing</span><span><b>Birch ply</b> + walnut</span><span><b>Rev C</b> · 5 Dec 2026</span></div>
+  </div>
+</header>
+
+<nav aria-label="Sections"><a href="#booth">Listening booth</a><a href="#tracklist">Side A: decisions</a><a href="#object">The object</a><a href="#inside">Inside</a><a href="#wiring">Wiring</a><a href="#plays">How it plays</a><a href="#credits">Credits</a><a href="#smallprint">Small print</a></nav>
+
+<section class="band booth" id="booth">
+  <div class="wrap bgrid">
+    <div>
+      <div class="panelwrap"><canvas id="pane" width="900" height="1200" aria-label="Simulated e-ink panel"></canvas></div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+    <div class="ctl">
+      <h3>Pull a record from the crate</h3>
+      <div class="crate" id="crate"></div>
+      <p class="nowline" id="nowline"></p>
+      <h3>Pick a sleeve style</h3>
+      <div class="chips" id="chips"></div>
+      <h3>The hardware, on the right edge</h3>
+      <div class="hwrow">
+        <div class="toggle"><button class="bat" id="power" aria-pressed="true" aria-label="Power toggle"></button><span id="powlab">On</span></div>
+        <button class="hw red" id="check">Check now</button>
+        <button class="hw creamb" id="wifi">Wi-Fi setup</button>
+      </div>
+      <div class="toast" id="toast"></div>
+      <p class="lab" style="margin-top:10px">Covers are dithered to the panel's six inks, so the colours are close to what it really shows. A real refresh takes 12 to 19 s; this one is sped up.</p>
+    </div>
+    <div class="cadcol">
+      <div class="cad" id="cad"><div class="vp"><div class="w" id="world"></div></div><div class="cadlab"><b>Spinning CAD</b>drag to turn</div></div>
+      <div class="cadbar">
+        <button class="cadbtn" id="spin" aria-pressed="true">Spin</button>
+        <button class="cadbtn" id="explode" aria-pressed="false">Exploded</button>
+        <button class="cadbtn" id="wire" aria-pressed="false">Wireframe</button>
+        <button class="cadbtn" id="backv">Show back</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tracklist">
+  <div class="wrap">
+    <h2>Side A: what we decided</h2>
+    <p style="margin-top:12px">Ten decisions, each with its reason, in the order they shaped the build.</p>
+    <div class="side" id="side"></div>
+  </div>
+</section>
+
+<section class="band" id="object" style="background:var(--card)">
+  <div class="wrap">
+    <h2>The object</h2>
+    <p style="margin-top:12px">Bezel-less, so the print seems to float off the plinth. All the hardware hides in a routed birch core behind it. The renders are simple 3D studies for proportion, not photographs.</p>
+    <div class="gal" id="gal">
+      <figure><img src="renders/front-floyd.jpg" alt="Front three-quarter render, Dark Side of the Moon in the 70s theme"><figcaption>The 1970s theme on the walnut plinth. The panel's 3 to 7 mm unprinted border reads as a fine grey keyline.</figcaption></figure>
+      <figure><img src="renders/front-roses.jpg" alt="Front render, The Stone Roses in the standard theme"><figcaption>Standard theme: artist in spaced capitals, album and year in italic serif, bars in the cover's own ink.</figcaption></figure>
+      <figure><img src="renders/side.jpg" alt="Side render showing controls on the right edge"><figcaption>The right edge: chrome bat toggle, red Check now, cream Wi-Fi setup, and the USB-C charge port near the bottom.</figcaption></figure>
+      <figure><img src="renders/back-open.jpg" alt="Open back render showing bays"><figcaption>Open back: power bank and controller sit flush in routed bays, held by brass turn-buttons.</figcaption></figure>
+    </div>
+    <div class="galnav"><button id="gprev" aria-label="Previous render">‹</button><button id="gnext" aria-label="Next render">›</button></div>
+  </div>
+</section>
+
+<section class="band" id="inside">
+  <div class="wrap">
+    <h2>Inside: a routed birch core</h2>
+    <div class="two">
+      <div class="paper"><svg viewBox="-30 -24 382 312" width="166mm" height="136mm" font-family="Liberation Sans, sans-serif">
+    <defs>
+      <pattern id="ply" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#dcc49c"/><path d="M0 5.5h6" stroke="#cfb589" stroke-width=".5"/></pattern>
+      <marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#555"/></marker>
+    </defs>
+    <text x="-10" y="-14" font-size="7" font-weight="700" fill="#1d1b18">18 mm CORE, SEEN FROM THE FRONT (back is open) · mm</text>
+    <rect x="-10" y="-10" width="209" height="285" fill="none" stroke="#999" stroke-dasharray="1 1.5" stroke-width=".45"/>
+    <rect x="-7" y="-7" width="203" height="279" fill="none" stroke="#8a6c44" stroke-dasharray="3 2" stroke-width=".5"/>
+    <rect x="0" y="0" width="189" height="265" fill="url(#ply)" stroke="#6a5536" stroke-width=".8"/>
+    <!-- bays -->
+    <g fill="#9c7a4c" stroke="#6a5536" stroke-width=".5">
+      <rect x="20" y="15" width="120" height="44" fill="#c9ae80" stroke-dasharray="2 1.5"/>
+      <rect x="35" y="75" width="96" height="66"/>
+      <rect x="30" y="170" width="110" height="74"/>
+      <rect x="156" y="20" width="30" height="90"/>
+      <rect x="150" y="222" width="36" height="30"/>
+      <rect x="131" y="104" width="25" height="8"/>
+      <rect x="80" y="141" width="8" height="29"/>
+      <rect x="140" y="232" width="10" height="8"/>
+    </g>
+    <rect x="41" y="81" width="84" height="54" fill="#2b7049"/><text x="83" y="111" font-size="6" fill="#fff" text-anchor="middle">EE02 board</text>
+    <rect x="33" y="174" width="104" height="66" rx="4" fill="#3a3a3a"/><text x="85" y="210" font-size="6" fill="#eee" text-anchor="middle">power bank</text>
+    <rect x="45" y="148" width="70" height="5" fill="none" stroke="#7a4fc0" stroke-width=".8" stroke-dasharray="2 1"/>
+    <!-- edge controls -->
+    <g stroke="#555" stroke-width=".5">
+      <rect x="189" y="27" width="4" height="11" fill="#ddd"/><rect x="193" y="30.5" width="16" height="4" rx="1.5" fill="#ccc"/>
+      <rect x="189" y="53.5" width="3" height="13" fill="#c0453a"/>
+      <rect x="189" y="75.5" width="3" height="13" fill="#efe8da"/>
+      <rect x="189" y="232" width="2" height="10" fill="#222"/>
+    </g>
+    <g fill="#c9a447" stroke="#7a5f1f" stroke-width=".4"><rect x="26" y="203" width="8" height="3" rx="1"/><rect x="136" y="203" width="8" height="3" rx="1"/><rect x="31" y="106" width="8" height="3" rx="1"/><rect x="127" y="106" width="8" height="3" rx="1"/></g>
+    <!-- dims -->
+    <path d="M0 -3 H189" stroke="#555" stroke-width=".4" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="94" y="-4.5" font-size="5.5" text-anchor="middle" fill="#333">189 (core)</text>
+    <path d="M-17 0 V265" stroke="#555" stroke-width=".4" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="-19" y="132" font-size="5.5" text-anchor="middle" fill="#333" transform="rotate(-90 -19 132)">265</text>
+    <g font-size="5.4" fill="#1d1b18">
+      <path d="M209 32 H222" stroke="#555" stroke-width=".35"/><text x="224" y="29" font-weight="700">A · Switch bay, right edge</text><text x="224" y="35.5">30 × 90 × 18 mm through-cut. Edge wall</text><text x="224" y="42">thinned to 3 mm at each switch so the</text><text x="224" y="48.5">toggle and 12 mm button nuts reach.</text>
+      <path d="M131 100 H222" stroke="#555" stroke-width=".35"/><text x="224" y="94" font-weight="700">B · Controller bay</text><text x="224" y="100.5">96 × 66 mm, room for the USB-C lead (J2).</text><text x="224" y="107">Dashed purple: FPC slot in the front skin.</text>
+      <path d="M140 200 H222" stroke="#555" stroke-width=".35"/><text x="224" y="194" font-weight="700">C · Power bank bay</text><text x="224" y="200.5">110 × 74 mm for a ~104 × 66 × 13 mm bank.</text><text x="224" y="207">Sits on cork; brass turn-buttons hold it.</text>
+      <path d="M191 237 H222" stroke="#555" stroke-width=".35"/><text x="224" y="234" font-weight="700">D · Charge port (J1)</text><text x="224" y="240.5">Panel-mount USB-C extension into the</text><text x="224" y="247">bank's input. Plug in a wall charger here.</text>
+      <path d="M140 37 H150" stroke="#555" stroke-width=".35"/>
+      <text x="224" y="126" font-weight="700">E · Lightening pocket (optional)</text><text x="224" y="132.5">Top-left, dashed. Saves ~30 g.</text>
+      <text x="224" y="144" font-weight="700">F · Brass turn-buttons</text><text x="224" y="150.5">4 small swivel catches hold bank and board.</text>
+      <text x="224" y="162" font-weight="700">Outlines</text><text x="224" y="168.5">Dotted: panel 209 × 285.</text><text x="224" y="175" fill="#8a6c44">Dashed: front skin 203 × 279.</text>
+    </g>
+  </svg></div>
+      <div>
+        <h3 style="margin-top:0">The stack</h3>
+        <div class="paper"><svg viewBox="0 0 120 72" width="100%" font-family="Liberation Sans, sans-serif">
+      <rect x="10" y="4" width="2" height="62" fill="#9aa0a4"/>
+      <rect x="12" y="5" width="1" height="60" fill="#333"/>
+      <rect x="13" y="6" width="5" height="58" fill="#dcc49c" stroke="#6a5536" stroke-width=".35"/>
+      <rect x="18" y="12" width="26" height="46" fill="#dcc49c" stroke="#6a5536" stroke-width=".35"/>
+      <rect x="21" y="34" width="20" height="18" fill="#3a3a3a"/>
+      
+      <g font-size="3.6" fill="#1d1b18">
+        <text x="0" y="3">panel</text>
+        <text x="56" y="9">0.85 mm glass panel + 1 mm tape</text>
+        <text x="56" y="17">3 mm front skin, 203 × 279</text>
+        <text x="56" y="25">18 mm routed core, 189 × 265</text>
+        <text x="56" y="33">open back, bays flush</text>
+        <text x="56" y="45">power bank in its bay</text>
+        <text x="56" y="57">overall depth ≈ 23 mm</text>
+      </g>
+      <path d="M44 32 H54 M41 44 H54" stroke="#777" stroke-width=".3"/>
+    </svg></div>
+        <h3>Weight</h3>
+        <table><tbody>
+          <tr><td>Panel (glass)</td><td class="r">~130 g</td></tr>
+          <tr><td>Front skin, 3 mm birch</td><td class="r">~115 g</td></tr>
+          <tr><td>Core, 18 mm birch, routed</td><td class="r">~230–300 g</td></tr>
+          <tr><td>Power bank, board, switches, wire</td><td class="r">~180 g</td></tr>
+          <tr><td><b>Off the plinth</b></td><td class="r"><b>~0.65–0.75 kg</b></td></tr>
+        </tbody></table>
+        <p class="lab" style="margin-top:10px">About a 13″ iPad in a case. A poplar core saves about 80 g more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="wiring" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Wiring: one path, three switches</h2>
+    <p style="margin-top:12px">Charger into the bank, bank through the bat toggle to the board. The two buttons sit across the board's own KEY1 and KEY2. Switch off and the last cover stays on the glass: that is the hold button.</p>
+    <div class="schem"><svg viewBox="0 0 1120 600" width="267mm" height="143mm" font-family="Liberation Sans, sans-serif" style="background:#fff;border:0.5pt solid #d8d1c5;border-radius:2mm">
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#e6e1d8"/></pattern>
+      <g id="gnd"><path d="M0 0 V10 M-12 10 H12 M-8 15 H8 M-4 20 H4" stroke="#1d1b18" stroke-width="2" fill="none"/></g>
+    </defs>
+    <rect width="1120" height="600" fill="url(#grid)"/>
+    <style>
+      .w{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+      .v{stroke:#c0392b}.k{stroke:#1d1b18}.s{stroke:#b07d1a}.c{stroke:#8f8a82;stroke-dasharray:7 5}
+      .bx{fill:#fff;stroke:#1d1b18;stroke-width:1.8}
+      .ref{font-size:13px;font-weight:700;fill:#1d1b18}
+      .val{font-size:11.5px;fill:#5b554c}
+      .pin{font-size:11px;fill:#1d1b18}
+      .net{font-size:11.5px;font-weight:700}
+      .dot{fill:#1d1b18}
+    </style>
+
+    <!-- sources -->
+    <rect x="30" y="122" width="150" height="56" rx="8" fill="#eef2f7" stroke="#6d7a8a" stroke-width="1.4"/>
+    <text x="44" y="146" class="ref">USB-C wall charger</text><text x="44" y="164" class="val">optional, any 5 V</text>
+    <path class="w c" d="M180 150 H196"/>
+    <rect x="196" y="128" width="44" height="44" class="bx" fill="#f3f1ec"/>
+    <text x="196" y="120" class="ref">J1</text><text x="218" y="120" class="val">CHARGE port</text>
+    <text x="30" y="200" class="val">J1: panel-mount USB-C extension</text><text x="30" y="215" class="val">in the right edge</text>
+    <path d="M240 150 H270" stroke="#6d7a8a" stroke-width="5"/>
+    <rect x="270" y="70" width="150" height="170" rx="6" class="bx" fill="#f0f0ee"/>
+    <text x="270" y="62" class="ref">BT1</text><text x="302" y="62" class="val">power bank, ~5,000 mAh</text>
+    <text x="280" y="154" class="pin">IN</text>
+    <text x="410" y="114" class="pin" text-anchor="end">OUT +5 V</text>
+    <text x="410" y="204" class="pin" text-anchor="end">OUT GND</text>
+    <text x="280" y="226" class="val">pass-through, always-on</text>
+    <!-- VBUS through SW1 -->
+    <path class="w v" d="M420 110 H560"/>
+    <text x="440" y="102" class="net" fill="#c0392b">+5 V</text>
+    <circle cx="566" cy="110" r="6" fill="#fff" stroke="#c0392b" stroke-width="2.4"/>
+    <circle cx="626" cy="110" r="6" fill="#fff" stroke="#c0392b" stroke-width="2.4"/>
+    <path class="w v" d="M570 106 L620 80"/>
+    <text x="596" y="62" class="ref" text-anchor="middle">SW1</text>
+    <text x="596" y="140" class="val" text-anchor="middle">ON/OFF · SPST bat toggle</text>
+    <text x="596" y="155" class="val" text-anchor="middle">TruComponents 751447</text>
+    <path class="w v" d="M632 110 H730"/>
+    <text x="648" y="102" class="net" fill="#c0392b">+5 V SW</text>
+
+    <!-- GND to J2 -->
+    <path class="w k" d="M420 200 H700 V170 H730"/>
+    <circle cx="700" cy="320" r="0" />
+    <text x="500" y="194" class="net" fill="#1d1b18">GND (never switched)</text>
+
+    <!-- J2 -->
+    <rect x="730" y="84" width="70" height="110" class="bx" fill="#f3f1ec"/>
+    <text x="730" y="76" class="ref">J2</text><text x="730" y="212" class="val">plug</text>
+    <text x="738" y="114" class="pin">VBUS</text><text x="738" y="174" class="pin">GND</text>
+    <path d="M800 100 h14 v80 h-14" fill="#1d1b18"/>
+
+    <!-- U1 -->
+    <rect x="814" y="70" width="170" height="270" class="bx" fill="#f2f6f1"/>
+    <text x="814" y="62" class="ref">U1</text><text x="840" y="62" class="val">Seeed EE02 driver board</text>
+    <text x="826" y="96" class="val">XIAO ESP32-S3 Plus</text>
+    <text x="826" y="140" class="pin">USB-C 5 V in</text>
+    <text x="826" y="220" class="pin" fill="#9a9286">BAT (JST)</text>
+    <path d="M900 212 l10 10 m0 -10 l-10 10" stroke="#c0392b" stroke-width="2"/><text x="916" y="221" class="val">leave empty</text>
+    <text x="826" y="246" class="val">battery switch: OFF</text>
+    <text x="836" y="328" class="pin" text-anchor="middle">KEY1</text>
+    <text x="906" y="328" class="pin" text-anchor="middle">KEY2</text>
+    <text x="962" y="328" class="pin" text-anchor="middle">GND</text>
+    <text x="976" y="178" class="pin" text-anchor="end">FPC</text>
+
+    <!-- FPC -->
+    <path d="M984 172 H1010" stroke="#7a4fc0" stroke-width="10"/>
+    <rect x="1010" y="110" width="90" height="130" class="bx" fill="#efefef"/>
+    <text x="1018" y="134" class="ref">DS1</text><text x="1018" y="152" class="val">13.3" Spectra 6</text><text x="1018" y="168" class="val">1600 × 1200</text><text x="1018" y="184" class="val">portrait</text>
+
+    <!-- buttons -->
+    <path class="w s" d="M836 340 V420"/>
+    <circle cx="836" cy="426" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <circle cx="836" cy="466" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <path class="w k" d="M818 420 V472 M818 446 H802"/><path class="w k" d="M802 438 V454"/>
+    <path class="w k" d="M836 471 V490"/><use href="#gnd" x="836" y="490"/>
+    <text x="772" y="400" class="ref" text-anchor="end">SW2</text>
+    <text x="772" y="416" class="val" text-anchor="end">CHECK NOW</text>
+    <text x="772" y="431" class="val" text-anchor="end">momentary, N/O</text>
+    <text x="846" y="392" class="net" fill="#b07d1a">KEY1</text>
+
+    <path class="w s" d="M906 340 V420"/>
+    <circle cx="906" cy="426" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <circle cx="906" cy="466" r="5" fill="#fff" stroke="#1d1b18" stroke-width="2"/>
+    <path class="w k" d="M924 420 V472 M924 446 H940"/><path class="w k" d="M940 438 V454"/>
+    <path class="w k" d="M906 471 V490"/><use href="#gnd" x="906" y="490"/>
+    <text x="950" y="436" class="ref">SW3</text>
+    <text x="950" y="452" class="val">WI-FI SETUP</text>
+    <text x="950" y="467" class="val">momentary, N/O</text>
+    <text x="950" y="482" class="val">hold 3 s at switch-on</text>
+    <text x="916" y="392" class="net" fill="#b07d1a">KEY2</text>
+    <path class="w k" d="M962 340 V360"/><use href="#gnd" x="962" y="360"/>
+
+    <!-- notes -->
+    <g font-size="11.5" fill="#1d1b18">
+      <text x="30" y="420" font-weight="700" font-size="12.5">Notes</text>
+      <text x="30" y="440">1. One power path: charger → bank → SW1 → board. Don't use U1's own USB-C</text>
+      <text x="44" y="456">port day to day (it bypasses SW1). The bank must support pass-through charging.</text>
+      <text x="30" y="474">2. J1 is a plain USB-C extension, so the bank does the USB-C handshake itself.</text>
+      <text x="30" y="492">3. SW2 and SW3 sit in parallel with the on-board KEY1 and KEY2 buttons (active-low).</text>
+      <text x="44" y="508">Confirm pad positions and ground side on the EE02 schematic before soldering.</text>
+      <text x="30" y="526">4. SW1 off = hard power cut. E-ink keeps the last image. Off mid-refresh may leave</text>
+      <text x="44" y="542">a smeared frame, which the next refresh clears. It does no harm.</text>
+      <text x="30" y="560">5. Current is well under 0.5 A: 24–26 AWG stranded wire. Heat-shrink every joint.</text>
+    </g>
+
+    <!-- title block -->
+    <g transform="translate(780,520)">
+      <rect width="320" height="66" fill="#faf8f4" stroke="#1d1b18" stroke-width="1.4"/>
+      <path d="M0 26 H320 M200 26 V66 M260 26 V66" stroke="#1d1b18" stroke-width="1"/>
+      <text x="10" y="18" font-size="12.5" font-weight="700">NOW PLAYING · power &amp; controls</text>
+      <text x="10" y="42" font-size="9" fill="#6b645a">DRAWING</text><text x="10" y="58" font-size="11">Schematic, not to scale</text>
+      <text x="208" y="42" font-size="9" fill="#6b645a">REV</text><text x="208" y="58" font-size="11">D</text>
+      <text x="268" y="42" font-size="9" fill="#6b645a">DATE</text><text x="268" y="58" font-size="11">05-12-26</text>
+    </g>
+  </svg></div>
+  </div>
+</section>
+
+<section class="band" id="plays">
+  <div class="wrap">
+    <h2>How it plays</h2>
+    <div class="timeline">
+      <div class="lab">One evening, as the board sees it</div>
+      <div class="tl" id="tl"></div>
+    </div>
+    <div class="cols3">
+      <div><h3>Polling</h3><ul><li>After each check, sleep until about 2 s after the track should end, capped at 10–20 s while playing.</li><li>Paused or idle: every 2 min. Overnight: every 15 min.</li><li>Redraw only when the album changes. Back off when Spotify answers 429.</li></ul></div>
+      <div><h3>Spotify</h3><ul><li>GET /me/player/currently-playing, scope user-read-currently-playing.</li><li>One-time sign-in on a laptop; only the refresh token lives on the board.</li><li>Redirect URI on 127.0.0.1; app in Development Mode, owner on Premium.</li><li>Decade comes from album.release_date. Reissues take their reissue year.</li></ul></div>
+      <div><h3>Running time, 5,000 mAh</h3>
+        <table><thead><tr><th>Listening</th><th>Cap</th><th class="r">Lasts</th></tr></thead><tbody>
+          <tr><td>4 h a day</td><td>10 s</td><td class="r">~3 weeks</td></tr>
+          <tr><td>4 h a day</td><td>20 s</td><td class="r">~4 weeks</td></tr>
+          <tr><td>8 h a day</td><td>10 s</td><td class="r">~12 days</td></tr>
+        </tbody></table>
+        <p class="lab" style="margin-top:8px">Paper estimates; a power bank loses a little to conversion. On a charger it just runs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="credits" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Credits: materials</h2>
+    <div class="scroll" style="margin-top:16px">
+    <table class="stack"><thead><tr><th>Ref</th><th>Part</th><th>Qty</th><th>Spec and source</th><th class="r">Price</th></tr></thead><tbody id="bom"></tbody></table>
+    </div>
+    <p class="lab" style="margin-top:10px">Roughly £195–265 all in. Only the two items marked checked were price-checked (5 Dec 2026); the rest are estimates.</p>
+    <div class="two">
+      <div><h3>Equipment</h3><ul>
+        <li>Temperature-controlled soldering iron, solder, flux, heat-shrink</li>
+        <li>Multimeter: essential for finding the KEY pads and 5 V polarity</li>
+        <li>Wire strippers, flush cutters, helping hands</li>
+        <li>Router with a straight bit and template guide; a jigsaw or scroll saw for the big bays</li>
+        <li>Drill, brad-point bits, a Forstner bit to thin the edge wall, a countersink</li>
+        <li>Clamps, sanding block, 120–320 grit</li>
+        <li>Laptop with Arduino IDE or PlatformIO; Spotify Premium and a developer app</li>
+      </ul></div>
+      <div><h3>Build order</h3><ol>
+        <li>Bench test the kit and find KEY1 and KEY2 with the meter.</li>
+        <li>Create the Spotify app, sign in once, load the refresh token.</li>
+        <li>Run the power bank for 24 h, then plug a charger in mid-run. It must not switch off or reset.</li>
+        <li>Cut the front skin and core; rout bays, channels and the FPC slot; thin the edge wall behind each switch.</li>
+        <li>Glue front skin to core. Mount the toggle, buttons and charge port in the right edge.</li>
+        <li>Wire as drawn, heat-shrink, test before closing up.</li>
+        <li>Bond the panel with tape strips; never crease the ribbon.</li>
+        <li>Cut the 12° groove in the walnut and oil it.</li>
+        <li>Seat the bank and board, turn the brass catches, flip the switch.</li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="smallprint">
+  <div class="wrap">
+    <h2>Small print</h2>
+    <div class="cols3">
+      <div><h3>Assumptions</h3><ul>
+        <li>Panel and board as Seeed lists them: 1600 × 1200, 284.7 × 208.8 mm outline, USB-C 5 V in, KEY1 and KEY2 on board.</li>
+        <li>KEY1 and KEY2 are active-low to ground: confirm on the EE02 schematic before soldering.</li>
+        <li>Spotify keeps currently-playing and release dates open in Development Mode.</li>
+        <li>Kitchen Wi-Fi reaches the frame; wood doesn't block it.</li>
+        <li>Firmware is still to be written.</li>
+      </ul></div>
+      <div><h3>Accepted trade-offs</h3><ul>
+        <li>Remasters and compilations wear their reissue decade.</li>
+        <li>Strong blues and cyans fall to grey-violet on Spectra 6.</li>
+        <li>Each change takes 12–19 s with a flash, only when the album changes.</li>
+        <li>The panel's white is a light grey: warm paper, not gallery white.</li>
+        <li>The toggle lever glints a few millimetres past the screen edge.</li>
+      </ul></div>
+      <div><h3>Risks and open items</h3><ul>
+        <li>Power bank must stay on at a few mA and pass-through charge without resetting.</li>
+        <li>Glass edges are bare: handle by the body.</li>
+        <li>Switch bushings vs. the 3 mm edge wall: check datasheets.</li>
+        <li>Still to choose: walnut or travertine, button model, which power bank, ribbon exit edge.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="stripe"></div><div class="band wrap" style="padding-block:22px">Now Playing · design file Rev C · 5 December 2026. Album art belongs to its rights holders and appears here only as private design mock-ups.</div></footer>
+
+<script>
+{
+const INK={K:'#121212',W:'#a1a4a5',Y:'#d0be47',R:'#9c484b',B:'#3d3b5e',G:'#3a5b46'};
+const ALB=[
+ {id:'kind-of-blue',artist:'Miles Davis',album:'Kind of Blue',year:1959,ink:'K'},
+ {id:'revolver',artist:'The Beatles',album:'Revolver',year:1966,ink:'W'},
+ {id:'dark-side',artist:'Pink Floyd',album:'The Dark Side of the Moon',year:1973,ink:'K'},
+ {id:'rumours',artist:'Fleetwood Mac',album:'Rumours',year:1977,ink:'W'},
+ {id:'thriller',artist:'Michael Jackson',album:'Thriller',year:1982,ink:'K'},
+ {id:'stone-roses',artist:'The Stone Roses',album:'The Stone Roses',year:1989,ink:'G'},
+ {id:'nevermind',artist:'Nirvana',album:'Nevermind',year:1991,ink:'B'},
+ {id:'in-rainbows',artist:'Radiohead',album:'In Rainbows',year:2007,ink:'K'},
+ {id:'currents',artist:'Tame Impala',album:'Currents',year:2015,ink:'B'},
+ {id:'happier',artist:'Billie Eilish',album:'Happier Than Ever',year:2021,ink:'R'}];
+const THEMES=[['auto','Auto (by year)'],['std','Standard'],['1950s','50s'],['1960s','60s'],['1970s','70s'],['1980s','80s'],['1990s','90s'],['2000s','00s'],['2010s','10s'],['2020s','20s']];
+const imgs={};
+let cur=ALB[2],theme='auto',power=true,timer=null;
+const cv=document.getElementById('pane'),cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+function decadeOf(y){return Math.floor(y/10)*10+'s'}
+function fg(k){return (k==='W'||k==='Y')?INK.K:INK.W}
+function fit(text,font,size,maxW){cx.font=font.replace('#',size);while(cx.measureText(text).width>maxW&&size>10){size-=1;cx.font=font.replace('#',size)}return size}
+function spaced(t,x,y,sp,align){const chars=[...t];let w=0;for(const c of chars)w+=cx.measureText(c).width+sp;w-=sp;let s=align==='center'?x-w/2:(align==='right'?x-w:x);cx.textAlign='left';for(const c of chars){cx.fillText(c,s,y);s+=cx.measureText(c).width+sp}}
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+const T={
+ std(a,k){bars(k,k);const c=fg(k);cx.fillStyle=c;const up=a.artist.toUpperCase();fit(up,'600 #px Archivo',34,560);spaced(up,300,64,7,'center');rule(c,88);rule(c,712);cx.fillStyle=c;cx.textAlign='center';fit(a.album+' · '+a.year,'italic 400 #px Fraunces',30,540);cx.fillText(a.album+' · '+a.year,300,766)},
+ '1950s'(a){bars('K','K');cx.fillStyle=INK.W;cx.textAlign='left';const up=a.artist.toUpperCase();fit(up,'700 #px Oswald',54,430);cx.fillText(up,26,74);cx.fillStyle=INK.B;cx.fillRect(470,24,104,56);cx.fillStyle=INK.W;cx.font='600 18px Oswald';cx.textAlign='center';cx.fillText('STEREO',522,58);cx.textAlign='left';cx.fillStyle=INK.W;fit(a.album.toUpperCase(),'600 #px Oswald',28,440);cx.fillText(a.album.toUpperCase(),26,762);cx.fillStyle=INK.Y;cx.textAlign='right';cx.font='600 24px Oswald';cx.fillText(a.year,574,762)},
+ '1960s'(a){bars('W','W');cx.fillStyle=INK.K;cx.textAlign='center';const t=a.artist.toLowerCase();fit(t,'400 #px Righteous',54,540);cx.fillText(t,300,70);rule(INK.K,708);rule(INK.K,716);cx.textAlign='center';const b=a.album.toLowerCase()+' · '+a.year;fit(b,'400 #px Righteous',28,540);cx.fillText(b,300,768)},
+ '1970s'(a){cx.fillStyle=INK.Y;cx.fillRect(0,0,600,100);cx.fillStyle=INK.R;cx.textAlign='center';fit(a.artist,'400 #px Shrikhand',54,540);cx.fillText(a.artist,300,72);['R','Y','G','B'].forEach((c,i)=>{cx.fillStyle=INK[c];cx.fillRect(0,700+i*11,600,11)});cx.fillStyle=INK.W;cx.fillRect(0,744,600,56);cx.fillStyle=INK.K;cx.textAlign='center';const b=a.album+'  ·  '+a.year;fit(b,'italic 700 #px Fraunces',24,540);cx.fillText(b,300,780)},
+ '1980s'(a){bars('K','W');const t=a.artist.toUpperCase();cx.save();cx.transform(1,0,-.18,1,10,0);cx.textAlign='center';const s=fit(t,'400 #px Bungee',44,520);cx.fillStyle=INK.R;cx.fillText(t,305,74);cx.fillStyle=INK.Y;cx.fillText(t,300,70);cx.restore();const r=rnd(a.year*7+3);for(let i=0;i<26;i++){const x=r()*600,y=708+r()*86,c=INK[['R','Y','B','K','G'][i%5]];cx.fillStyle=c;cx.strokeStyle=c;cx.lineWidth=3;if(i%3===0){cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+12,y+4);cx.lineTo(x+3,y+13);cx.fill()}else if(i%3===1){cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+5,y+5);cx.lineTo(x,y+10);cx.lineTo(x+5,y+15);cx.stroke()}else cx.fillRect(x,y,12,4)}cx.fillStyle=INK.R;cx.textAlign='center';const b=a.album.toUpperCase()+" '"+String(a.year).slice(2);fit(b,'400 #px Bungee',28,420);cx.fillText(b,300,764)},
+ '1990s'(a,k){bars(k,'K');cx.save();cx.translate(300,64);cx.rotate(-.025);cx.fillStyle=fg(k);cx.textAlign='center';fit(a.artist.toLowerCase(),'400 #px "Special Elite"',44,540);cx.fillText(a.artist.toLowerCase(),0,0);cx.restore();cx.save();cx.translate(300,752);cx.rotate(.03);cx.fillStyle=INK.W;cx.fillRect(-190,-28,380,52);cx.fillStyle=INK.K;cx.textAlign='center';const b=a.album.toLowerCase()+' ('+a.year+')';fit(b,'400 #px "Special Elite"',24,350);cx.fillText(b,0,8);cx.restore()},
+ '2000s'(a,k){bars('K',k);cx.fillStyle=INK.W;cx.textAlign='left';fit(a.artist.toLowerCase(),'400 #px "Archivo Black"',48,480);cx.fillText(a.artist.toLowerCase(),26,70);cx.fillStyle=INK[k==='K'?'R':k];cx.beginPath();cx.arc(556,52,18,0,7);cx.fill();cx.fillStyle=fg(k);cx.textAlign='left';fit(a.album.toLowerCase(),'400 #px "Archivo Black"',24,440);cx.fillText(a.album.toLowerCase(),26,762);cx.textAlign='right';cx.font='400 22px "Archivo Black"';cx.fillText(a.year,574,762)},
+ '2010s'(a){bars('W','W');cx.fillStyle=INK.K;const up=a.artist.toUpperCase();fit(up,'600 #px "Josefin Sans"',28,520);spaced(up,300,62,10,'center');rule(INK.K,86);cx.beginPath();cx.arc(300,728,5,0,7);cx.fill();const b=(a.album+'  ·  '+a.year).toUpperCase();fit(b,'600 #px "Josefin Sans"',18,520);spaced(b,300,772,4,'center')},
+ '2020s'(a,k){bars(k,k);const c=fg(k);cx.fillStyle=c;cx.textAlign='left';fit(a.artist.toUpperCase(),'400 #px Anton',78,550);cx.fillText(a.artist.toUpperCase(),24,90);cx.textAlign='left';fit(a.album.toUpperCase(),'400 #px Anton',36,430);cx.fillText(a.album.toUpperCase(),24,772);cx.strokeStyle=c;cx.lineWidth=3;cx.beginPath();cx.roundRect(486,736,92,44,22);cx.stroke();cx.textAlign='center';cx.font='400 24px Anton';cx.fillText(a.year,532,767)}
+};
+function bars(t,b){cx.fillStyle=INK[t];cx.fillRect(0,0,600,100);cx.fillStyle=INK[b];cx.fillRect(0,700,600,100)}
+function rule(c,y){cx.fillStyle=c;cx.fillRect(40,y,520,2)}
+function themeKey(){return theme==='auto'?decadeOf(cur.year):theme}
+function draw(){const k=cur.ink;cx.setTransform(1.5,0,0,1.5,0,0);cx.fillStyle=INK.W;cx.fillRect(0,0,600,800);const im=imgs[cur.id];if(im&&im.complete)cx.drawImage(im,0,100,600,600);const tk=themeKey();(T[tk==='std'?'std':tk]||T.std)(cur,k);cx.setTransform(1,0,0,1,0,0);paintFace()}
+function flash(done){clearTimeout(timer);const seq=['K','W','noise','K','W'];let i=0;cx.setTransform(1,0,0,1,0,0);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
+ const step=()=>{if(i>=seq.length){done();return}const s=seq[i++];if(s==='noise'){const r=rnd(Date.now()%9999+1),ks=Object.keys(INK);for(let y=0;y<1200;y+=30)for(let x=0;x<900;x+=30){cx.fillStyle=INK[ks[Math.floor(r()*6)]];cx.fillRect(x,y,30,30)}}else{cx.fillStyle=INK[s];cx.fillRect(0,0,900,1200)}paintFace();timer=setTimeout(step,170)};step()}
+function status(){const tk=themeKey();$('status').textContent=power?`${cur.artist} · ${cur.album} (${cur.year}) · ${tk==='std'?'standard':tk} sleeve · bars in the cover's ${({K:'black',W:'white',Y:'yellow',R:'red',B:'blue',G:'green'})[cur.ink]} ink`:'Switched off. E-ink holds the last cover with no power at all.';$('nowline').textContent=`Spotify says: ${cur.album}, released ${cur.year}. Auto picks the ${decadeOf(cur.year)}.`}
+function refresh(){status();if(!power)return;$('status').textContent='Refreshing the panel…';flash(()=>{draw();status()})}
+// crate
+$('crate').innerHTML=ALB.map(a=>`<button class="sleeve" data-id="${a.id}" aria-pressed="${a===cur}" aria-label="${a.artist}, ${a.album}"><img src="covers/${a.id}.jpg" alt=""></button>`).join('');
+ALB.forEach(a=>{const im=new Image();im.src='covers/'+a.id+'.jpg';im.onload=()=>{if(a===cur)draw()};imgs[a.id]=im});
+$('crate').addEventListener('click',e=>{const b=e.target.closest('.sleeve');if(!b)return;cur=ALB.find(a=>a.id===b.dataset.id);document.querySelectorAll('.sleeve').forEach(s=>s.setAttribute('aria-pressed',s===b));try{localStorage.setItem('np-album',cur.id)}catch(_){}refresh()});
+$('chips').innerHTML=THEMES.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===theme}">${l}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;theme=b.dataset.k;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));refresh()});
+$('power').addEventListener('click',()=>{power=!power;$('power').setAttribute('aria-pressed',power);$('powlab').textContent=power?'On':'Off';$('toast').textContent=power?'Booting, joining Wi-Fi, asking Spotify…':'';spinOn=power&&spinWanted;status();if(power)refresh()});
+$('check').addEventListener('click',()=>{if(!power){$('toast').textContent='Nothing happens: the power is off.';return}$('toast').textContent='Asking Spotify right now…';refresh()});
+$('wifi').addEventListener('click',()=>{$('toast').textContent=power?'Hold this for 3 s while switching on to open the "NowPlaying-Setup" hotspot.':'Hold it while flipping the toggle on to open the setup hotspot.'});
+try{const s=localStorage.getItem('np-album');const f=ALB.find(a=>a.id===s);if(f){cur=f;document.querySelectorAll('.sleeve').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===f.id))}}catch(_){}
+document.fonts&&document.fonts.ready.then(()=>{draw();status()});
+status();
+// ---- spinning CAD ----
+const W=$('world'),S=1.15;let face=null;
+function box(p,w,h,d,x,y,z,f,ex){const g=document.createElement('div');g.className='g';g.style.transform=`translate3d(${x}px,${y}px,${z}px)`+(ex||'');const D={front:[w,h,`translateZ(${d/2}px)`],back:[w,h,`rotateY(180deg) translateZ(${d/2}px)`],right:[d,h,`rotateY(90deg) translateZ(${w/2}px)`],left:[d,h,`rotateY(-90deg) translateZ(${w/2}px)`],top:[w,d,`rotateX(90deg) translateZ(${h/2}px)`],bottom:[w,d,`rotateX(-90deg) translateZ(${h/2}px)`]};for(const k in D){if(f[k]===undefined)continue;const[fw,fh,t]=D[k];const e=document.createElement('div');e.className='f';e.style.cssText=`width:${fw}px;height:${fh}px;left:${-fw/2}px;top:${-fh/2}px;transform:${t};background:${f[k]}`;g.appendChild(e)}p.appendChild(g);return g}
+function plane(p,w,h,bg,t){const e=document.createElement('div');e.className='f';e.style.cssText=`width:${w}px;height:${h}px;left:${-w/2}px;top:${-h/2}px;transform:${t};background:${bg}`;p.appendChild(e);return e}
+const birch=l=>`repeating-linear-gradient(8deg,rgba(120,90,50,.06) 0 3px,transparent 3px 14px),linear-gradient(160deg,hsl(38,42%,${l+3}%),hsl(36,38%,${l-3}%))`;
+const plyE=l=>`repeating-linear-gradient(0deg,hsl(38,40%,${l}%) 0 2px,hsl(35,30%,${l-14}%) 2px 3px)`;
+const plyEV=l=>`repeating-linear-gradient(90deg,hsl(38,40%,${l}%) 0 2px,hsl(35,30%,${l-14}%) 2px 3px)`;
+const wal=l=>`repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 2px,transparent 2px 9px),linear-gradient(90deg,hsl(22,32%,${l}%),hsl(20,35%,${l-4}%) 50%,hsl(24,30%,${l+2}%))`;
+const chrome=a=>`linear-gradient(${a}deg,#f4f4f4,#9a9a9a 45%,#e6e6e6 60%,#7d7d7d)`;
+const layers={};
+function build(){
+ const bw=209*S,bh=285*S,cw=189*S,ch=265*S,ph=40*S,pw=260*S,pd=70*S;
+ layers.plinth=box(W,pw,ph,pd,0,-ph/2,0,{front:wal(30),back:wal(26),top:wal(40),right:wal(24),left:wal(28),bottom:'#1a120c'});
+ const piv=document.createElement('div');piv.className='g';W.appendChild(piv);layers.piv=piv;
+ // glass + face
+ const gl=document.createElement('div');gl.className='g';piv.appendChild(gl);layers.glass=gl;
+ const fr=box(gl,bw,bh,2,0,-bh/2,-1,{top:'#bfc3c4',right:'#aeb2b3',left:'#c7cacb',bottom:'#999',back:'#888'});
+ const fe=document.createElement('div');fe.className='f';fe.style.cssText=`width:${bw}px;height:${bh}px;left:${-bw/2}px;top:${-bh/2}px;transform:translateZ(1px);background:#9da09f;padding:${3*S}px ${3*S}px ${7*S}px`;
+ face=document.createElement('canvas');face.width=450;face.height=600;face.style.cssText='width:100%;height:100%;display:block';fe.appendChild(face);fr.appendChild(fe);
+ const sk=document.createElement('div');sk.className='g';piv.appendChild(sk);layers.skin=sk;
+ box(sk,203*S,279*S,3*S,0,-bh/2,-2-1.5*S,{back:birch(66),top:plyEV(74),right:plyE(62),left:plyE(70),bottom:plyEV(56)});
+ const co=document.createElement('div');co.className='g';piv.appendChild(co);layers.core=co;
+ const cz=-2-3*S-9*S;
+ box(co,cw,ch,18*S,0,-bh/2,cz,{back:birch(64),top:plyEV(72),right:plyE(60),left:plyE(68),bottom:plyEV(54)});
+ const bz=-2-21*S-.6;
+ const cav=(w,h,x,y,bg)=>plane(co,w*S,h*S,bg,`translate3d(${x*S}px,${-bh/2+y*S}px,${bz}px) rotateY(180deg)`);
+ cav(110,74,-10,80,'#7d6141');cav(104,68,-10,80,'linear-gradient(160deg,#4a4a4a,#2c2c2c)');cav(96,66,-10,-15,'#7d6141');cav(84,54,-10,-15,'linear-gradient(135deg,#1f5c3a,#2f7a4e)');cav(30,90,72,-75,'#7d6141');cav(8,95,20,30,'#7d6141');
+ const ex=cw/2;
+ box(co,3*S,11*S,11*S,ex+1.5*S,-bh/2-100*S,cz,{right:chrome(130),top:chrome(90),bottom:'#777',front:chrome(0),back:'#888'});
+ box(co,22*S,4*S,4*S,ex+3*S+11*S,-bh/2-100*S,cz,{right:'#ddd',top:chrome(90),bottom:'#888',front:chrome(0),back:chrome(180)});
+ [[-72,'#b33a2e'],[-50,'#d8d2c4']].forEach(([y,c])=>{box(co,2.5*S,13*S,13*S,ex+1.25*S,-bh/2+y*S,cz,{right:chrome(130),top:chrome(90),bottom:'#777',front:chrome(0),back:'#888'});box(co,4*S,9*S,9*S,ex+4.5*S,-bh/2+y*S,cz,{right:`radial-gradient(circle at 40% 35%,#fff8,${c} 60%)`,top:c,bottom:c,front:c,back:c})});
+ box(co,1*S,4*S,10*S,ex+.5*S,-bh/2+105*S,cz,{right:'#151515',top:'#222',bottom:'#222',front:'#222',back:'#222'});
+}
+let rx=-14,ry=-30,spinOn=true,spinWanted=true,exploded=false,drag=null,last=performance.now();
+function pose(){const e=exploded?1:0;layers.piv.style.transform=`translate3d(0,${-40*S-1}px,-6px) rotateX(${12-12*e}deg) translateY(${-e*70}px)`;layers.glass.style.transform=`translateZ(${e*70}px)`;layers.core.style.transform=`translateZ(${-e*60}px)`;layers.plinth.style.transform=`translate3d(0,${-20*S+e*40}px,0)`;W.style.transform=`translateY(${120}px) rotateX(${rx}deg) rotateY(${ry}deg)`}
+function paintFace(){if(!face)return;const c=face.getContext('2d');c.drawImage(cv,0,0,450,600)}
+function tick(t){const dt=t-last;last=t;if(spinOn&&!drag&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ry+=dt*.012;pose()}requestAnimationFrame(tick)}
+const cad=$('cad');
+cad.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rx,ry};cad.setPointerCapture(e.pointerId)});
+cad.addEventListener('pointermove',e=>{if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*.4;rx=Math.max(-60,Math.min(25,drag.rx-(e.clientY-drag.y)*.3));pose()});
+cad.addEventListener('pointerup',()=>{drag=null});cad.addEventListener('pointercancel',()=>{drag=null});
+const tog=(id,fn)=>$(id).addEventListener('click',()=>{const b=$(id),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v)});
+tog('spin',v=>{spinWanted=v;spinOn=v});
+tog('explode',v=>{exploded=v;pose()});
+tog('wire',v=>cad.classList.toggle('wire',v));
+$('backv').addEventListener('click',()=>{ry=Math.round(ry/360)*360+200;rx=-14;pose()});
+build();pose();paintFace();requestAnimationFrame(tick);
+// tracklist
+const DEC=[
+ ['Display','13.3″ Spectra 6','E Ink Spectra 6 colour e-paper, 1600 × 1200. Paper-matte, no glow, holds the image with no power, and has the screen-print look.'],
+ ['Controller','ESP32-S3','Seeed XIAO ePaper DIY Kit EE02: panel and driver board in one box, in stock, talks to Spotify over Wi-Fi. No Raspberry Pi.'],
+ ['Layout','1200 × 1600','Portrait. Cover 1200 px square in the middle; a 200 px bar above and below in the cover\'s main ink; artist on top, album and year below.'],
+ ['Decade sleeves','Auto','Typography follows the decade of Spotify\'s release year. Remasters wear their reissue decade, and that\'s accepted.'],
+ ['Body','23 mm','3 mm birch front skin carrying the panel, 18 mm routed birch core behind, inset 10 mm so the screen floats. Open back, everything flush.'],
+ ['Stand','12° lean','Walnut plinth, 260 × 70 × 40 mm, with a groove that holds the panel and front skin. Travertine is the alternative.'],
+ ['Power','5,000 mAh','Slim power bank in its own bay. A USB-C port on the right edge charges it, and it pass-through powers the board.'],
+ ['On/off','Bat toggle','TruComponents 751447 chrome bat toggle in the 5 V line. Off keeps the last cover on screen, which doubles as hold.'],
+ ['Buttons','Two','Check now and Wi-Fi setup, 12 mm chrome buttons on the right edge, wired across the board\'s own KEY1 and KEY2.'],
+ ['Data','Spotify API','GET currently-playing, polled. The music goes over Bluetooth to the JBLs, so there is nothing local to read.']];
+$('side').innerHTML=DEC.map((d,i)=>`<div class="trk"><span class="n">${i<5?'A':'B'}${i%5+1}</span><span class="t">${d[0]}</span><span class="k">${d[1]}</span><p>${d[2]}</p></div>`).join('');
+// BOM
+const BOM=[
+ ['U1 DS1','Seeed XIAO ePaper DIY Kit EE02','1','13.3″ Spectra 6 panel + ESP32-S3 board · Seeed Studio','$156.45',1],
+ ['SW1','Chrome bat toggle, SPST','1','TruComponents 751447 · Rapid 75-1447','£2.90 ex VAT',1],
+ ['SW2 SW3','Momentary buttons, N/O','2','12 mm, chrome bezel; one red, one cream','~£3–6 each',0],
+ ['J1','Panel-mount USB-C extension','1','Female in the right edge, male into the bank\'s input','~£5–8',0],
+ ['J2','Bank-to-board cable','1','About 20 cm, red 5 V wire cut and run through SW1','~£3–5',0],
+ ['BT1','Slim power bank, ~5,000 mAh','1','Always-on mode and pass-through charging, ≤ 104 × 66 × 14 mm','~£15–25',0],
+ ['—','Birch plywood, 3 mm','1','Front skin, 203 × 279 mm','~£4–6',0],
+ ['—','Birch plywood, 18 mm','1','Core, 189 × 265 mm','~£8–12',0],
+ ['—','Walnut block','1','About 260 × 70 × 40 mm, 6 mm groove at 12°','~£15–30',0],
+ ['—','Brass turn-buttons','4','Small cabinet catches to hold bank and board','~£5',0],
+ ['—','Panel tape','1','Thin double-sided foam (VHB type), strips','~£5',0],
+ ['—','Glue, cork, wire','—','PVA, cork pads, 24–26 AWG wire, heat-shrink, Kapton','~£12',0],
+ ['—','Finishing','—','Hardwax oil, felt pads for the plinth','~£8',0]];
+$('bom').innerHTML=BOM.map(r=>`<tr><td data-l="Ref">${r[0]}</td><td data-l="Part"><b>${r[1]}</b></td><td data-l="Qty">${r[2]}</td><td data-l="Spec">${r[3]}</td><td data-l="Price" class="r">${r[4]} <span class="tag ${r[5]?'ok':''}">${r[5]?'checked':'est.'}</span></td></tr>`).join('');
+// timeline
+const EV=[[3,'Switch on','19:00'],[20,'First album','19:01'],[42,'Next album','19:40'],[61,'Paused','20:10'],[78,'Check now','20:30'],[96,'Overnight','23:00']];
+$('tl').innerHTML='<div class="bar"></div>'+EV.map(([p,h,t])=>`<div class="tick" style="left:calc(${p}% - 1px)"></div><div class="hd" style="left:${p}%">${h}</div><div class="tx" style="left:${p}%">${t}</div>`).join('');
+// gallery nav
+const gal=$('gal');const go=d=>{const f=gal.querySelector('figure');gal.scrollBy({left:d*(f.offsetWidth+16),behavior:'smooth'})};$('gprev').onclick=()=>go(-1);$('gnext').onclick=()=>go(1);
+gal.tabIndex=0;gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+draw();
+}
+</script>
+</body>
+</html>
